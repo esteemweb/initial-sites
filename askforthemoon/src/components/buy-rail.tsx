@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Moon } from "./moon";
+import { useEffect, useRef, useState } from "react";
+import { litPath, RING_PATH } from "./moon";
 import { worldAt } from "@/lib/worlds";
 
 /* A way to buy that is always near and never in front. Desktop: a vertical
@@ -12,7 +12,9 @@ import { worldAt } from "@/lib/worlds";
 export function BuyRail() {
   const [show, setShow] = useState(false);
   const [leftLit, setLeftLit] = useState(false);
-  const [progress, setProgress] = useState(0);
+  /* progress changes every scroll frame: written to the DOM, not to state */
+  const barMoon = useRef<HTMLSpanElement>(null);
+  const barLit = useRef<SVGPathElement>(null);
 
   useEffect(() => {
     let buyInView = false;
@@ -26,10 +28,17 @@ export function BuyRail() {
     if (buy && io) io.observe(buy);
 
     let raf = 0;
+    let lastP = -1;
     function update() {
       setShow(window.scrollY > window.innerHeight * 0.8 && !buyInView);
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.round(Math.min(1, Math.max(0, window.scrollY / max)) * 200) / 200 : 1);
+      const p = max > 0 ? Math.round(Math.min(1, Math.max(0, window.scrollY / max)) * 200) / 200 : 1;
+      if (p !== lastP && barMoon.current) {
+        lastP = p;
+        barLit.current?.setAttribute("d", litPath(p));
+        barMoon.current.setAttribute("aria-valuenow", String(Math.round(p * 100)));
+        barMoon.current.setAttribute("aria-valuetext", `${Math.round(p * 100)}% read`);
+      }
       const at = worldAt(window.scrollY + window.innerHeight / 2);
       setLeftLit(at > 0); // any join > 0 leaves page at the left edge
     }
@@ -63,15 +72,19 @@ export function BuyRail() {
       <div className="buy-bar" data-show={show} inert={!show}>
         {/* below 1024 the progress moon lives here, clear of every line of text */}
         <span
+          ref={barMoon}
           className="bar-moon"
           role="progressbar"
           aria-label="Reading progress"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={Math.round(progress * 100)}
-          aria-valuetext={`${Math.round(progress * 100)}% read`}
+          aria-valuenow={0}
+          aria-valuetext="0% read"
         >
-          <Moon lit={progress} size={20} />
+          <svg width={20} height={20} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d={RING_PATH} fill="currentColor" fillRule="evenodd" />
+            <path ref={barLit} d="" fill="currentColor" />
+          </svg>
         </span>
         <span className="label mr-auto">Hardback · £18.99</span>
         <a href="#buy" className="btn">

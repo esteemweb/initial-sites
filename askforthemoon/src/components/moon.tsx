@@ -11,7 +11,7 @@ const C = 12; // centre
 const R = 11; // outer edge
 const RING = 2; // edge thickness: 1px at 12px, still there
 
-const RING_PATH =
+export const RING_PATH =
   `M ${C - R} ${C} a ${R} ${R} 0 1 0 ${2 * R} 0 a ${R} ${R} 0 1 0 ${-2 * R} 0 Z ` +
   `M ${C - R + RING} ${C} a ${R - RING} ${R - RING} 0 1 0 ${2 * (R - RING)} 0 a ${R - RING} ${R - RING} 0 1 0 ${-2 * (R - RING)} 0 Z`;
 

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
+import { SmoothScroll } from "@/components/smooth-scroll";
 
 /* Three voices. Anton for titles; Newsreader for everything read; JetBrains
    Mono for the record — timestamps, labels, folios, prices. All self-hosted at
@@ -60,7 +61,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* before first paint: the audit turns the moon intro off (see Intro) */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_OFF }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <SmoothScroll />
+      </body>
     </html>
   );
 }

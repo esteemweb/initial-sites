@@ -1,0 +1,11 @@
+/node_modules
+/.next
+*.tsbuildinfo
+.env*
+# working folders: the draft cover files carry the Higgsfield account ID
+/scripts/cover-prompts
+/scripts/assets
+/audits
+# working notes, not part of the site
+/REFERENCE-LESSONS.md
+/SECURITY-AUDIT.md

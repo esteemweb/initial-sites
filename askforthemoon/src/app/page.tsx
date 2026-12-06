@@ -18,6 +18,8 @@ import { Pace } from "@/components/pace-text";
 import { ReadPace } from "@/components/read-pace";
 import { ProgressMoon } from "@/components/progress-moon";
 import { Intro } from "@/components/intro";
+import { PageTurn } from "@/components/page-turn";
+import { HeroLight } from "@/components/hero-light";
 
 /* Order is the argument: who wrote it → what it claims → what it is →
    what's inside → a page of it → where to get it. Night is the ground; page
@@ -29,6 +31,7 @@ export default function Home() {
         Skip to content
       </a>
       <SiteHeader initialAt={58} />
+      <PageTurn>
       <main>
         <Hero />
         <Author />
@@ -40,6 +43,7 @@ export default function Home() {
         <ReadSample />
         <BuySection />
       </main>
+      </PageTurn>
       <SiteFooter />
       <ProgressMoon />
       <BuyRail />
@@ -53,6 +57,7 @@ function Hero() {
   return (
     <section aria-label="Ask for the Moon, a novel by Thea Brandt" data-at="58">
       <Intro />
+      <HeroLight />
       <Split className="hero">
         <h1 className="display hero-title">
           <span className="grp">
@@ -78,14 +83,30 @@ function Hero() {
   );
 }
 
+/* where the light stops on the quote band; mirrored in .quote-band in CSS */
+const QUOTE_AT = 34;
+
 function Author() {
   return (
-    <section id="author" className="section on-night rule-t" aria-labelledby="author-h" data-at="0">
+    <section id="author" className="section author on-night rule-t" aria-labelledby="author-h" data-at="0">
       <LogLine entry={log.author} onRule />
-      <div className="grid-12 gap-y-12">
-        <h2 id="author-h" className="label quiet col-span-12 lg:col-span-3 pt-2">
-          The author
-        </h2>
+      <div className="bleed grid-12 gap-y-12">
+        {/* the credential, kept in view beside the record it sums up */}
+        <div className="col-span-12 lg:col-span-3 lg:row-span-4 pt-2">
+          <div className="tenure">
+            <h2 id="author-h" className="label quiet">
+              The author
+            </h2>
+            <p className="tenure-line">
+              <span className="tenure-n">11</span>
+              <span className="label quiet">
+                years on the line
+                <br />
+                2008–2019
+              </span>
+            </p>
+          </div>
+        </div>
         <p className="pace say-lg col-span-12 lg:[grid-column:4/span_8]">
           <Pace text={author.opening} />
         </p>
@@ -107,17 +128,20 @@ function Author() {
       </div>
 
       <figure className="mt-24 lg:mt-32 m-0">
-        <blockquote className="m-0">
-          <p className="t-display">“{author.quote}”</p>
-        </blockquote>
-        <figcaption className="grid-12 mt-8">
+        {/* the cover's light, full width: it comes on as the line arrives */}
+        <Split className="quote-band" data-at={QUOTE_AT}>
+          <blockquote className="m-0">
+            <p className="t-display m-0">“{author.quote}”</p>
+          </blockquote>
+        </Split>
+        <figcaption className="bleed grid-12 mt-8">
           <span className="t-body quiet col-span-12 lg:[grid-column:4/span_6]">
             Thea Brandt, on why she left. {author.quoteNote}
           </span>
         </figcaption>
       </figure>
 
-      <div className="grid-12 mt-16">
+      <div className="bleed grid-12 mt-16">
         <div className="prose t-read measure col-span-12 lg:[grid-column:4/span_7]">
           <p className="pace">
             <em>
@@ -330,7 +354,7 @@ function Endorsements() {
       </h2>
       <div className="grid-12 gap-y-12 mt-12">
         {endorsements.map((e) => (
-          <figure key={e.name} className="m-0 col-span-12 md:col-span-6 lg:col-span-3 rule-t pt-6">
+          <figure key={e.name} className="praise m-0 col-span-12 md:col-span-6 lg:col-span-3 rule-t pt-6">
             <blockquote className="m-0">
               <p className="t-read">“{e.quote}”</p>
             </blockquote>

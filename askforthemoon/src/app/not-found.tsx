@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Split } from "@/components/split";
+import { PageTurn } from "@/components/page-turn";
 
 export default function NotFound() {
   return (
+    <PageTurn>
     <main data-at="58">
       <Split className="hero hero-short">
         <h1 className="display hero-title">
@@ -26,5 +28,6 @@ export default function NotFound() {
         </div>
       </Split>
     </main>
+    </PageTurn>
   );
 }

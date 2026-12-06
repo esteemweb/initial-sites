@@ -37,8 +37,27 @@ export function PauseLine() {
   return (
     <section ref={ref} className="section on-night rule-t pause" data-state={state} data-at="0" aria-label="The book, in two sentences">
       <LogLine entry={log.pause} onRule />
+      <CoverMoon />
       <p className="say-xl">{book.sellingLine[0]}</p>
       <p className="say-xl second">{book.sellingLine[1]}</p>
     </section>
+  );
+}
+
+/* The cover's moon: the disc blacked out, a thin crescent left lit. The red
+   strike lands with the second sentence, as MOON is struck on the cover. */
+function CoverMoon() {
+  return (
+    <svg className="pause-moon" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <defs>
+        <mask id="pause-crescent">
+          <circle cx="50" cy="50" r="46" fill="#fff" />
+          <circle cx="39" cy="47" r="45" fill="#000" />
+        </mask>
+      </defs>
+      <circle className="pm-disc" cx="50" cy="50" r="46" />
+      <circle className="pm-lit" cx="50" cy="50" r="46" mask="url(#pause-crescent)" />
+      <rect className="pm-strike" x="-4" y="55" width="108" height="5" />
+    </svg>
   );
 }

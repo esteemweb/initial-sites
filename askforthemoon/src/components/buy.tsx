@@ -32,7 +32,8 @@ export function Buy({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
 
       <div className="col-span-12 lg:[grid-column:7/span_6]" aria-live="polite">
         <H className="label quiet mb-6">Where to buy the {current.label.toLowerCase()}</H>
-        <ul className="shops">
+        {/* keyed by format: the list sets again when the choice changes */}
+        <ul key={id} className="shops">
           {id === "hardback" && (
             <li>
               <div className="py-4">

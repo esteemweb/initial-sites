@@ -64,6 +64,8 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
   }
+  /* Lenis drives the glide on desktop; native smoothing would fight it */
+  html.lenis { scroll-behavior: auto; }
 
   body {
     margin: 0;
@@ -430,11 +432,82 @@
   border-bottom: 1px solid var(--rule);
 }
 .record-list .yr { padding-top: 4px; }
+/* the rules draw in with a transform on a 1px pseudo-element, so the GPU
+   does it: no repaint of the row per frame */
+.record-list li, .praise { position: relative; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .record-list li, .praise { border-color: transparent; view-timeline: --rule-row; }
+    .record-list li::after, .praise::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--rule);
+      transform-origin: left center;
+      animation: rule-draw linear both;
+      animation-timeline: --rule-row;
+      animation-range: cover 10% cover 45%;
+    }
+    .record-list li::after { bottom: -1px; }
+    .praise::before { top: -1px; }
+  }
+}
+@keyframes rule-draw { from { transform: scaleX(0); } }
+
+/* the section's own edges come from its rows, so the quote band can run
+   the full width between them */
+.section.author { padding-inline: 0; }
+
+/* eleven years: the credential, in the cover's voice, beside the record */
+.tenure { display: grid; gap: 24px; }
+@media (min-width: 64rem) { .tenure { position: sticky; top: 96px; } }
+.tenure-line { margin: 0; display: flex; align-items: flex-end; gap: 16px; }
+@media (min-width: 64rem) { .tenure-line { display: grid; gap: 12px; } }
+.tenure-n {
+  font-family: var(--font-display);
+  font-size: calc(var(--t-display) * 1.75);
+  line-height: .78;
+  letter-spacing: -.01em;
+}
+
+/* the quote, on a band lit like the cover: page left of the join, night right */
+.quote-band { --at: 34%; }
+.quote-band > .layer { padding: 48px var(--edge); }
+@media (min-width: 64rem) { .quote-band > .layer { padding-block: 72px; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .quote-band {
+      animation: quote-light linear both;
+      animation-timeline: view();
+      animation-range: cover 10% cover 45%;
+    }
+  }
+}
+@keyframes quote-light { from { --at: 0%; } }
 
 /* ---------- the line that sells it ---------- */
 
 .pause { min-height: 100svh; display: grid; align-content: center; box-sizing: border-box; }
 .pause p { margin: 0; max-width: 16ch; }
+
+/* the cover's moon beside it: blacked out, a crescent lit, then struck */
+.pause-moon { display: block; overflow: visible; justify-self: end; width: min(48vw, 240px); margin-bottom: 40px; }
+@media (min-width: 64rem) {
+  .pause { grid-template-columns: minmax(0, 1fr) minmax(0, 40%); column-gap: var(--gutter); }
+  .pause > p { grid-column: 1; }
+  .pause-moon { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: min(100%, 440px); margin: 0; }
+}
+.pm-disc { fill: none; stroke: var(--rule); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.pm-lit { fill: var(--color-page); }
+.pm-strike { fill: var(--color-signal); transform-box: fill-box; transform-origin: left center; transition: transform .5s cubic-bezier(.65, 0, .25, 1) .25s; }
+.pause[data-state="waiting"] .pm-strike { transform: scaleX(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .pause-moon { transition: translate .6s cubic-bezier(.2, .7, .1, 1), opacity .6s ease; }
+  .pause[data-state="waiting"] .pause-moon { translate: 0 12px; opacity: .55; }
+}
+@media (prefers-reduced-motion: reduce) { .pm-strike { transition: none; } }
 .pause .second { margin-top: .6em; font-style: italic; transition: opacity .6s ease; }
 .pause[data-state="waiting"] .second { opacity: 0; }
 
@@ -547,8 +620,21 @@
   text-decoration: none;
   cursor: pointer;
 }
-.on-night .btn:hover { background: var(--color-page); color: var(--color-night); }
-.on-page .btn:hover { background: var(--color-night); color: var(--color-page); }
+.btn {
+  /* hover inverts the button the way the cover is lit: a field sweeps in
+     from the left edge, hard-edged. Default ink is page (night grounds). */
+  --btn-ink: var(--color-page);
+  --btn-field: var(--color-night);
+  background-image: linear-gradient(var(--btn-ink), var(--btn-ink));
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 100%;
+  transition: background-size .42s cubic-bezier(.65, 0, .25, 1), color .2s ease .12s, translate .1s ease;
+}
+.on-page .btn { --btn-ink: var(--color-night); --btn-field: var(--color-page); }
+.btn:hover { background-size: 100% 100%; color: var(--btn-field); }
+.btn:active { translate: 0 2px; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 
 .facts { margin: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 24px; }
 .facts dt, .facts dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--rule); }
@@ -620,8 +706,10 @@
 .format input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 /* the dot: a flat half-lit disc when chosen, like the cover */
 .format .dot { grid-area: dot; position: relative; width: 16px; height: 16px; border-radius: 50%; border: 1px solid currentColor; box-sizing: border-box; overflow: hidden; }
-.format .dot::after { content: ""; position: absolute; inset: 0; width: 58%; background: currentColor; display: none; }
-.format input:checked ~ .dot::after { display: block; }
+.format .dot::after { content: ""; position: absolute; inset: 0; width: 58%; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s cubic-bezier(.3, .7, .2, 1); }
+.format input:checked ~ .dot::after { transform: scaleX(1); }
+.format :is(.name, .price) { transition: color .2s ease; }
+@media (prefers-reduced-motion: reduce) { .format .dot::after, .format :is(.name, .price) { transition: none; } }
 .format input:focus-visible ~ .dot { outline: 2px solid currentColor; outline-offset: 4px; }
 .format .name { grid-area: name; }
 .format .price { grid-area: price; }
@@ -641,7 +729,26 @@
   min-height: 48px;
 }
 .shops .note { grid-column: 1 / -1; }
-.shops a:hover .n { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+.shops .n {
+  justify-self: start;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
+  transition: background-size .3s cubic-bezier(.3, .7, .2, 1);
+}
+.shops a > .label, .shops a > .n { transition: translate .3s cubic-bezier(.3, .7, .2, 1), background-size .3s cubic-bezier(.3, .7, .2, 1); }
+.shops a:hover .n { background-size: 100% 1px; translate: 12px 0; }
+.shops a:hover > .label { translate: 4px -4px; }
+@media (prefers-reduced-motion: reduce) {
+  .shops .n, .shops a > .label { transition: none; }
+  .shops a:hover > :is(.label, .n) { translate: none; }
+}
+/* a new format sets its list again */
+@media (prefers-reduced-motion: no-preference) {
+  .shops > li { animation: shops-set .4s cubic-bezier(.2, .7, .1, 1) both; }
+  .shops > li:nth-child(2) { animation-delay: 60ms; }
+  .shops > li:nth-child(3) { animation-delay: 120ms; }
+  .shops > li:nth-child(4) { animation-delay: 180ms; }
+  @keyframes shops-set { from { opacity: 0; translate: 0 16px; } }
+}
 
 /* ---------- reading page ---------- */
 
@@ -669,14 +776,41 @@
 .log { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0; }
 .log-t { min-width: 9ch; }
 .log-who { display: inline-flex; align-items: baseline; gap: 8px; }
-.redact { display: inline-block; width: 6ch; height: .95em; background: currentColor; transform: translateY(.12em); }
+.redact { display: inline-block; width: 6ch; height: .95em; background: currentColor; transform: translateY(.12em); transform-origin: left; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .log .redact {
+      animation: redact-draw linear both;
+      animation-timeline: view();
+      animation-range: cover 25% cover 50%;
+    }
+  }
+}
+@keyframes redact-draw { from { scale: 0 1; } }
 .log-pause { letter-spacing: .14em; }
 .on-page .log.quiet { color: var(--color-night); }
 .pause .log { max-width: none; }
 
 /* ---------- found objects ---------- */
 
-.found { display: block; max-width: 100%; }
+.found { display: block; max-width: 100%; rotate: var(--rot, 0deg); transition: transform .4s cubic-bezier(.3, .7, .2, 1); }
+/* picked up to read: it turns most of the way square. Margin notes are
+   doubled across a Split, so they stay put. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .found:not(.margin-note):hover { transform: rotate(calc(var(--rot, 0deg) * -1)) scale(1.06); }
+}
+/* laid down as you reach it: it drops the last few pixels and turns onto its
+   angle, scroll-linked, done before it is fully in view */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .found {
+      animation: found-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+  }
+}
+@keyframes found-settle { from { opacity: 0; translate: 0 96px; rotate: calc(var(--rot, 0deg) * 4); scale: .9; } }
 @media (max-width: 63.99rem) {
   .found { width: min(60vw, 260px) !important; }
   .margin-note { display: none; }
@@ -838,7 +972,12 @@ body[data-silence="on"] :is(
 }
 .fn-mark { font-family: var(--font-record); font-size: .6em; line-height: 0; margin-left: 2px; user-select: none; }
 .fn-mark a { text-decoration: none; }
-.spread-text .footnote { text-indent: 0; margin-top: 24px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--color-night) 15%, transparent); text-align: left; break-inside: avoid; }
+.spread-text .footnote { scroll-margin-block: 30vh; text-indent: 0; margin-top: 24px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--color-night) 15%, transparent); text-align: left; break-inside: avoid; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .spread-text .footnote:target { animation: fn-landed .6s ease-out .3s both; }
+  @keyframes fn-landed { from { background: color-mix(in srgb, var(--color-night) 12%, transparent); } }
+}
 
 /* ---------- risk: the kitchen table ---------- */
 
@@ -849,6 +988,45 @@ body[data-silence="on"] :is(
 
 .atmosphere { min-height: 100svh; display: grid; align-content: center; box-sizing: border-box; }
 .atmosphere p { margin: 0; max-width: 24ch; }
+
+/* the recording of that room: four seconds, never flat, cut in red */
+.silence-strip { --tt: 50px; position: relative; height: calc(var(--tt) + 84px); margin-top: 56px; max-width: 1040px; }
+/* each label sits on its own row (--r) with a tick down to the trace */
+.ss-mark {
+  --r: 0;
+  position: absolute;
+  top: calc(var(--r) * 22px);
+  height: calc(var(--tt) + 6px - var(--r) * 22px);
+  box-sizing: border-box;
+  white-space: nowrap;
+  border-left: 1px solid var(--rule);
+  padding-left: 8px;
+}
+.ss-row-2 { --r: 1; }
+.ss-trace { position: absolute; left: 0; top: var(--tt); width: 100%; height: 56px; overflow: visible; }
+.ss-trace path { fill: none; stroke: var(--color-chalk); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.ss-cut { position: absolute; right: 0; top: calc(var(--tt) - 6px); width: 3px; height: 68px; background: var(--color-signal); }
+.ss-time { position: absolute; top: calc(var(--tt) + 66px); translate: -50% 0; white-space: nowrap; }
+/* phones: three rows, so no two labels share a line */
+@media (max-width: 47.99rem) {
+  .silence-strip { --tt: 72px; }
+  .ss-end { --r: 2; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .silence-strip {
+      animation: ss-record linear both;
+      animation-timeline: view();
+      animation-range: cover 10% cover 42%;
+    }
+  }
+}
+@keyframes ss-record { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.ss-t0 { translate: 0 0; }
+.ss-tend { translate: -100% 0; }
+.silence-strip .ss-tend { color: var(--color-page); }
+/* a label near the end hangs left of its tick */
+.ss-end { translate: -100% 0; border-left: 0; padding-left: 0; border-right: 1px solid var(--rule); padding-right: 8px; }
 /* one screen: a wider measure keeps four sentences inside 900px at the xl step */
 @media (min-width: 64rem) { .atmosphere { padding-block: 64px; } .atmosphere p { max-width: 36ch; } }
 /* short desktop screens (1024×768, 1280×800): one step down the scale so it
@@ -900,6 +1078,19 @@ body[data-silence="on"] :is(
 @media (min-width: 64rem) { .buy-bar { display: none; } }
 @media (max-width: 63.99rem) { body { padding-bottom: 56px; } }
 @media (prefers-reduced-motion: reduce) { .buy-rail, .buy-bar { transition: none; } }
+
+/* ---------- turning to another page ---------- */
+
+/* the page goes up and away fast; the next one settles from just below */
+::view-transition-old(.page-out) { animation: page-out .55s cubic-bezier(.65, 0, .25, 1) both; }
+::view-transition-new(.page-in) { animation: page-in .55s cubic-bezier(.65, 0, .25, 1) both; }
+/* header and margins cut straight across, no root crossfade */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+@keyframes page-out { to { translate: -64px 0; } }
+@keyframes page-in { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
 
 /* ---------- styleguide ---------- */
 

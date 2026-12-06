@@ -5,6 +5,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { Buy } from "@/components/buy";
 import { ProgressMoon } from "@/components/progress-moon";
 import { BuyRail } from "@/components/buy-rail";
+import { PageTurn } from "@/components/page-turn";
 
 export const metadata: Metadata = {
   title: "Chapter one — Ask for the Moon",
@@ -20,6 +21,7 @@ export default function ReadPage() {
         Skip to the chapter
       </a>
       <SiteHeader />
+      <PageTurn>
       <main>
         <article id="chapter" className="on-page bleed pt-32 pb-32 lg:pt-48" aria-labelledby="ch-h" data-at="100">
           <header className="reader text-center mb-16 lg:mb-24">
@@ -73,6 +75,7 @@ export default function ReadPage() {
           <Buy headingLevel={3} />
         </section>
       </main>
+      </PageTurn>
       <SiteFooter />
       <ProgressMoon />
       <BuyRail />

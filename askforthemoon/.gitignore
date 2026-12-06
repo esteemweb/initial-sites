@@ -10,3 +10,6 @@ next-env.d.ts
 scripts/cover-prompts/
 scripts/assets/
 audits/
+
+.vercel
+.env*

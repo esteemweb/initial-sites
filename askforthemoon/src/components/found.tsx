@@ -32,7 +32,9 @@ export function Found({
   decorative?: boolean;
 }) {
   const o = FOUND[name];
-  const style: CSSProperties = { transform: `rotate(${rotate}deg)`, width, height: "auto" };
+  /* the angle is a property, not a transform, so the scroll settle and the
+     hover can each move it without overwriting the other (see .found) */
+  const style = { "--rot": `${rotate}deg`, width, height: "auto" } as CSSProperties;
   return (
     <Image
       src={`/objects/${name}.webp`}
