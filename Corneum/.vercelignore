@@ -1,0 +1,5 @@
+/render
+/REFERENCE-AUTOPSY.md
+/node_modules
+/.next
+*.tsbuildinfo
