@@ -1,0 +1,53 @@
+/* The sleeve is the card. The record waits mostly inside the right edge
+   and slides out halfway on hover, where it starts to turn. */
+.disc {
+  position: absolute;
+  z-index: 0;
+  top: 7%;
+  right: 0;
+  width: 62%;
+  aspect-ratio: 1;
+  transform: translateX(78%);
+  transition: transform 700ms cubic-bezier(0.2, 0, 0, 1);
+  pointer-events: none;
+}
+:is(a:hover, a:focus-visible) > .disc {
+  transform: translateX(30%);
+}
+
+.vinyl {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    /* spindle hole, ink label, run-out, then grooves */
+    radial-gradient(circle, var(--black) 0 2.2%, var(--ink) 2.4% 31%, #111 31.5% 34%, transparent 34.5%),
+    repeating-radial-gradient(circle, rgba(240, 237, 230, 0.07) 0 1px, transparent 1px 3px),
+    #0d0d0d;
+  box-shadow: -6px 0 18px rgba(0, 0, 0, 0.55);
+  /* 33⅓ rpm: one turn every 1.8 seconds */
+  animation: turn 1800ms linear infinite paused;
+}
+:is(a:hover, a:focus-visible) > .disc .vinyl {
+  animation-play-state: running;
+}
+
+/* the word on the label is what shows the record turning */
+.label {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  transform: translateX(-50%);
+  font-family: var(--font-head), "Unbounded", "Arial Black", sans-serif;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--black);
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import Hero from "@/components/Hero";
 import NextUp from "@/components/NextUp";
 import VideoCard from "@/components/VideoCard";
+import Disc from "@/components/Disc";
 import { todayKey } from "@/lib/shows";
 import decks from "@/photos/gen-01-decks.png";
 import outside from "@/photos/her-06-outside.png";
@@ -32,7 +33,7 @@ export default function Home() {
 
       {/* ------------------------------------------------ next up */}
       <section id="after-hero" className={`${s.next} container glow`} aria-labelledby="next-title">
-        <div className={`${s.nextPhoto} card`}>
+        <div className={`${s.nextPhoto} card`} data-reveal="develop">
           <Image
             src={decks}
             alt="Lore at the decks in a dark club, head down over the mixer, one hand on a record, lit by the flash"
@@ -43,7 +44,7 @@ export default function Home() {
           />
         </div>
         <div className={s.nextBody}>
-          <h2 id="next-title" className={s.sectionTitle}>
+          <h2 id="next-title" className={s.sectionTitle} data-reveal="slam">
             next up
           </h2>
           <NextUp built={todayKey()} />
@@ -58,8 +59,8 @@ export default function Home() {
 
       {/* ------------------------------------------------ about */}
       <section className={`${s.about} container glow glow-left`} aria-labelledby="about-title">
-        <div className={s.aboutText}>
-          <h2 id="about-title" className="title-xl">
+        <div className={s.aboutText} data-reveal="rise">
+          <h2 id="about-title" className="title-xl" data-reveal="slam">
             about
           </h2>
           <p className="t-body">
@@ -71,7 +72,7 @@ export default function Home() {
             the whole story
           </Link>
         </div>
-        <div className={`${s.aboutPhoto} card`}>
+        <div className={`${s.aboutPhoto} card`} data-reveal="develop">
           <Image
             src={outside}
             alt="Lore outside a venue at night against a brick wall, cigarette in hand, looking away from the camera"
@@ -85,7 +86,7 @@ export default function Home() {
 
       {/* ------------------------------------------------ the room */}
       <div className="container">
-        <div className={`${s.band} card`}>
+        <div className={`${s.band} card`} data-reveal="wipe">
           <Image
             src={emptyClub}
             alt="An empty club before doors: bar stools, a mirror ball, the booth and the speaker stacks, one light on"
@@ -100,14 +101,15 @@ export default function Home() {
 
       {/* ------------------------------------------------ music */}
       <section className={`${s.music} container glow`} aria-labelledby="music-title">
-        <h2 id="music-title" className="title-xl">
+        <h2 id="music-title" className="title-xl" data-reveal="slam">
           music
         </h2>
-        <ul className={s.listen}>
+        <ul className={s.listen} data-reveal="rise">
           {LISTEN.slice(0, 3).map((l, i) => (
             <li key={l.id}>
               <a href={platformHref(l.id)} data-platform={l.id} className={`${s.listenCard} card`}>
                 <Image src={CARD_IMAGES[i]} alt="" fill sizes="(min-width: 1024px) 420px, 100vw" className={s.listenImg} />
+                <Disc />
                 <span className={s.listenText}>
                   <span className="t-record">listen on</span>
                   <span className={s.listenName}>{l.label}</span>
@@ -125,10 +127,10 @@ export default function Home() {
 
       {/* ------------------------------------------------ videos */}
       <section className={`${s.videos} container glow glow-left`} aria-labelledby="videos-title">
-        <h2 id="videos-title" className="title-xl">
+        <h2 id="videos-title" className="title-xl" data-reveal="slam">
           videos
         </h2>
-        <div className={s.videoRow}>
+        <div className={s.videoRow} data-reveal="rise">
           <VideoCard src="/traag/hero.mp4" poster="/traag/poster.jpg" title="showreel, 2026" ratio="16 / 10" />
           <VideoCard src="/traag/clips/c4-decks.mp4" poster="/traag/clips/c4-decks.jpg" title="at the decks, kelder" ratio="16 / 10" />
           <VideoCard src="/traag/clips/c2-laugh.mp4" poster="/traag/clips/c2-laugh.jpg" title="after the set" ratio="16 / 10" />

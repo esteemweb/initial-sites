@@ -26,7 +26,7 @@ export default function VideosPage() {
 
       <div className="container">
         {VIDEOS.map((v, i) => (
-          <section key={v.src} className={s.item} aria-labelledby={`video-${i}`}>
+          <section key={v.src} className={s.item} aria-labelledby={`video-${i}`} data-reveal="rise">
             <h2 id={`video-${i}`} className={s.title}>
               {v.title}
             </h2>

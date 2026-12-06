@@ -5,6 +5,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PlatformSheet from "@/components/platform/PlatformSheet";
 import Reveal from "@/components/Reveal";
+import TempoFader from "@/components/TempoFader";
 
 // Runs before first paint. Motion styles only apply when this attribute is
 // present, so reduced motion and no-JS both get the final state at once.
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
         <PlatformSheet />
         <Reveal />
+        <TempoFader />
       </body>
     </html>
   );

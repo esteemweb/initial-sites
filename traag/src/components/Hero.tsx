@@ -139,6 +139,7 @@ function FirstPortrait({ rootRef }: { rootRef: React.RefObject<HTMLDivElement | 
 
 export default function Hero({ hasVideo }: { hasVideo: boolean }) {
   const [reduced, setReduced] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -148,7 +149,7 @@ export default function Hero({ hasVideo }: { hasVideo: boolean }) {
   // With a showreel, the stills cycle is only the fallback: it runs when
   // there is no video, or the video errors, is refused autoplay, or has not
   // started playing within four seconds.
-  const running = !reduced && !videoReady && (!hasVideo || videoFailed);
+  const running = !reduced && !paused && !videoReady && (!hasVideo || videoFailed);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -165,7 +166,7 @@ export default function Hero({ hasVideo }: { hasVideo: boolean }) {
     if (!v) return;
     const wide = window.matchMedia("(min-width: 768px)");
     const sync = () => {
-      if (wide.matches && !reduced) {
+      if (wide.matches && !reduced && !paused) {
         v.preload = "auto";
         v.play().catch(() => {});
       } else {
@@ -175,7 +176,15 @@ export default function Hero({ hasVideo }: { hasVideo: boolean }) {
     sync();
     wide.addEventListener("change", sync);
     return () => wide.removeEventListener("change", sync);
-  }, [reduced]);
+  }, [reduced, paused]);
+
+  // The showreel stops and starts with the pause button too.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (paused) v.pause();
+    else if (videoReady) v.play().catch(() => {});
+  }, [paused, videoReady]);
 
   // The cycle engine. Plain DOM, no React state.
   useEffect(() => {
@@ -266,7 +275,7 @@ export default function Hero({ hasVideo }: { hasVideo: boolean }) {
   }, [reduced, hasVideo]);
 
   return (
-    <section className={s.hero} aria-label="traag" data-hero="">
+    <section className={`${s.hero} ${paused ? s.paused : ""}`} aria-label="traag" data-hero="">
       {/* the room behind her, tinted and dark */}
       <div className={s.bg} aria-hidden="true">
         {/* the crowd, headbanging. Darkened and blurred in the file itself;
@@ -328,6 +337,11 @@ export default function Hero({ hasVideo }: { hasVideo: boolean }) {
           read her story
         </Link>
       </div>
+
+      {/* the hero moves for as long as it is open: this stops all of it */}
+      <button type="button" className={`${s.hold} t-record-label`} onClick={() => setPaused((p) => !p)}>
+        {paused ? "play" : "pause"}
+      </button>
     </section>
   );
 }

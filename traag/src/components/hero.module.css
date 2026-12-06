@@ -248,7 +248,7 @@
   transform-origin: 50% 90%;
   animation:
     impact 280ms cubic-bezier(0.2, 0, 0.2, 1) 2.2s both,
-    kick 600ms cubic-bezier(0.1, 0.6, 0.3, 1) 2.55s infinite;
+    kick var(--beat, 600ms) cubic-bezier(0.1, 0.6, 0.3, 1) 2.55s infinite;
 }
 .letter {
   display: inline-block;
@@ -307,4 +307,42 @@
     transform: none;
     text-shadow: 0 0 0 rgba(255, 74, 0, 0);
   }
+}
+
+/* ------------------------------------------------------------------
+   pause: everything in the hero stops on the threshold print, the
+   static frame reduced motion also gets
+   ------------------------------------------------------------------ */
+.hold {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--s4);
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(11, 11, 11, 0.5);
+  color: var(--paper);
+  cursor: pointer;
+  transition: border-color var(--d-hover) var(--ease);
+}
+.hold:hover {
+  border-color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hold {
+    display: none;
+  }
+}
+.paused .layer {
+  animation: none;
+  opacity: 0;
+}
+.paused .l3 {
+  opacity: 1;
+}
+.paused .word,
+.paused .letter {
+  animation: none;
 }

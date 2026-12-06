@@ -61,3 +61,11 @@
     display: block;
   }
 }
+
+/* the date badge is a record label: it turns once when its row is hovered */
+.date {
+  transition: transform var(--beat) var(--ease);
+}
+.row:hover .date {
+  transform: rotate(360deg);
+}

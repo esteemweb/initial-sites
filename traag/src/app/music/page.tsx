@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Disc from "@/components/Disc";
 import PageHero from "@/components/PageHero";
 import { LISTEN } from "@/data/listen";
 import { MIXES, platformHref } from "@/data/platforms";
@@ -27,11 +28,12 @@ export default function MusicPage() {
       <PageHero title="music" image={emptyClub} alt="An empty club before doors, the booth and speaker stacks under one light" />
 
       <section className="container" aria-label="where to listen">
-        <ul className={`${h.listen} ${s.four}`}>
+        <ul className={`${h.listen} ${s.four}`} data-reveal="rise">
           {LISTEN.map((l, i) => (
             <li key={l.id}>
               <a href={platformHref(l.id)} data-platform={l.id} className={`${h.listenCard} card`}>
                 <Image src={CARD_IMAGES[i]} alt="" fill sizes="(min-width: 1024px) 320px, 50vw" className={h.listenImg} />
+                <Disc />
                 <span className={h.listenText}>
                   <span className="t-record">listen on</span>
                   <span className={`${h.listenName} ${s.smallName}`}>{l.label}</span>
@@ -43,10 +45,10 @@ export default function MusicPage() {
       </section>
 
       <section className={`${s.block} container`} aria-labelledby="mixes">
-        <h2 id="mixes" className={s.heading}>
+        <h2 id="mixes" className={s.heading} data-reveal="slam">
           latest mixes
         </h2>
-        <ul className={s.mixes}>
+        <ul className={s.mixes} data-reveal="rise">
           {MIXES.map((m) => (
             <li key={m.id}>
               <a href={platformHref("soundcloud")} data-platform="soundcloud" data-target={`mix-${m.id}`} className={`${s.mix} card`}>
@@ -60,10 +62,10 @@ export default function MusicPage() {
       </section>
 
       <section className={`${s.block} container glow`} aria-labelledby="releases">
-        <h2 id="releases" className={s.heading}>
+        <h2 id="releases" className={s.heading} data-reveal="slam">
           latest releases
         </h2>
-        <div className={s.releases}>
+        <div className={s.releases} data-reveal="rise">
           {releases.map((r, i) => (
             <article key={r.slug} id={r.slug} className={`${s.release} card`} aria-labelledby={`${r.slug}-title`}>
               <div className={s.cover}>

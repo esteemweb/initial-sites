@@ -45,7 +45,7 @@ export default function SiteHeader() {
   };
 
   return (
-    <header className={`${s.header} ${solid ? s.solid : ""}`}>
+    <header className={`${s.header} ${solid ? s.solid : ""}`} style={{ viewTransitionName: "site-header" }}>
       <nav className={s.links} aria-label="main">
         <ul>
           {NAV.map((n) => (

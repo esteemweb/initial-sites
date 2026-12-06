@@ -49,3 +49,19 @@
   outline: 2px solid var(--ink);
   outline-offset: -4px;
 }
+
+/* the play button kicks on the beat while the poster is hovered */
+.poster:hover .play,
+.poster:focus-visible .play {
+  animation: beat var(--beat) cubic-bezier(0.1, 0.6, 0.3, 1) infinite;
+  border-color: var(--ink);
+}
+@keyframes beat {
+  0% {
+    transform: scale(1.14);
+  }
+  40%,
+  100% {
+    transform: none;
+  }
+}

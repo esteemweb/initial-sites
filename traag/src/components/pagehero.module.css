@@ -11,6 +11,25 @@
   inset: 0;
   z-index: -2;
 }
+/* the header photograph pulls back out of the flash as the page arrives */
+:global(html[data-motion]) .photo {
+  transform: scale(1.12);
+  filter: brightness(2.2);
+}
+/* lands on the beat with the title, settles over two beats */
+:global(html[data-motion]) .photo[data-in] {
+  animation: pull calc(var(--beat) * 2) var(--ease) both;
+}
+@keyframes pull {
+  from {
+    transform: scale(1.12);
+    filter: brightness(2.2);
+  }
+  to {
+    transform: none;
+    filter: none;
+  }
+}
 .photo img {
   object-fit: cover;
   filter: grayscale(1) contrast(1.15) brightness(0.55);
@@ -36,4 +55,6 @@
   text-align: center;
   padding-inline: var(--gutter);
   padding-top: var(--header);
+  /* the slam's scale origin, so it lands from the centre of the word */
+  transform-origin: 50% 100%;
 }

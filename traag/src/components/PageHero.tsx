@@ -19,11 +19,11 @@ export default function PageHero({
 }) {
   return (
     <section className={s.hero} aria-labelledby="page-title">
-      <div className={s.photo}>
+      <div className={s.photo} data-reveal="pull">
         <Image src={image} alt={alt} fill priority sizes="100vw" quality={70} style={{ objectPosition: position }} />
       </div>
       <div className={s.shade} aria-hidden="true" />
-      <h1 id="page-title" className={s.title}>
+      <h1 id="page-title" className={s.title} data-reveal="slam">
         {title}
       </h1>
     </section>

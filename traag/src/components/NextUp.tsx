@@ -14,7 +14,7 @@ export default function NextUp({ built }: { built: string }) {
   if (!next.length) return <p className="t-body">nothing booked. ask.</p>;
 
   return (
-    <ol className={s.rows}>
+    <ol className={s.rows} data-reveal="rise">
       {next.map((x) => (
         <li key={x.id} className={s.row}>
           <span className={s.date} aria-hidden="true">

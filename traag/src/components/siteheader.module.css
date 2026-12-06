@@ -33,6 +33,16 @@
   align-items: center;
   min-height: 48px;
   color: rgba(240, 237, 230, 0.72);
+  /* on hover an ink line draws under the word, like a fader pushed up */
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 calc(100% - 11px) / 0 2px;
+  transition:
+    color var(--d-hover) var(--ease),
+    background-size 300ms var(--ease);
+}
+.links a:not([aria-current="page"]):hover {
+  opacity: 1;
+  color: var(--paper);
+  background-size: 100% 2px;
 }
 /* the current page: full paper text with an ink underline, so it reads
    over the tinted photo headers and is not marked by colour alone */

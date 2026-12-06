@@ -21,7 +21,7 @@ export default function BiographyPage() {
       />
 
       <section className={`${s.body} container glow`}>
-        <div className={`${s.photo} card`}>
+        <div className={`${s.photo} card`} data-reveal="develop">
           <Image
             src={threeQuarter}
             alt="Lore turned three-quarters to the camera against a concrete wall, lit by direct flash"
@@ -31,7 +31,7 @@ export default function BiographyPage() {
           />
         </div>
 
-        <div className={`${s.text} t-body`}>
+        <div className={`${s.text} t-body`} data-reveal="rise">
           <p>
             i&apos;m lore. i&apos;m 22. i grew up in ledeberg, which is ghent if you ask the post office and not ghent
             if you ask anyone from ghent.

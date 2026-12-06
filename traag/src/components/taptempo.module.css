@@ -1,0 +1,52 @@
+.tap {
+  margin-top: var(--s6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+/* a drum-machine pad: square, ink edge, the count set in the head face */
+.pad {
+  width: 132px;
+  height: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  border: 1px solid var(--line-ink);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--paper);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    border-color var(--d-hover) var(--ease),
+    background-color var(--d-hover) var(--ease);
+}
+.pad:hover {
+  border-color: var(--ink);
+}
+.pad:active {
+  background: rgba(255, 74, 0, 0.18);
+}
+.pad span:last-child {
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.2;
+  padding-inline: var(--s1);
+}
+.num {
+  font-family: var(--font-head), "Unbounded", "Arial Black", sans-serif;
+  font-weight: 900;
+  font-size: 36px;
+  line-height: 1;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.said {
+  flex: 1 1 220px;
+  max-width: 44ch;
+  color: var(--paper);
+}

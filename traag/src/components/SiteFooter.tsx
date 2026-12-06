@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ListForm from "./list/ListForm";
 import Socials from "./Socials";
+import TapTempo from "./TapTempo";
 import { EXTRA, NAV } from "@/data/nav";
 import { platformHref } from "@/data/platforms";
 import s from "./sitefooter.module.css";
@@ -10,11 +11,15 @@ export default function SiteFooter() {
   return (
     <footer className={`${s.footer} glow glow-left`}>
       <div className="container">
-        <h2 className={s.title}>get on the list</h2>
+        <h2 className={s.title} data-reveal="slam">
+          get on the list
+        </h2>
         <p className={`${s.lede} t-body`}>
           shows 48 hours before they go public, and one presale code a tour. nothing else.
         </p>
         <ListForm mode="join" inline />
+
+        <TapTempo />
 
         <div className={s.bottom}>
           <nav aria-label="footer">
