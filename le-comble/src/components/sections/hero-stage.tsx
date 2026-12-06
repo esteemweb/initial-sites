@@ -55,7 +55,8 @@ function Headline({ lang, paused }: { lang: Lang; paused: boolean }) {
   useEffect(() => {
     if (reduce || paused) return;
     const id = window.setInterval(() => {
-      if (!document.hidden) setIndex((i) => (i + 1) % endings.length);
+      // not while the tab is hidden, nor while the home sheet covers the hero
+      if (!document.hidden && !document.querySelector('[data-sheet="done"]')) setIndex((i) => (i + 1) % endings.length);
     }, TURN_MS);
     return () => window.clearInterval(id);
   }, [reduce, paused, endings.length]);

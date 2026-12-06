@@ -239,7 +239,7 @@ Treatment: `--radius-image` (12px), no border, no shadow, `object-fit: cover`. T
 | `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | enter / decelerate | decided |
 | `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | panels open and close | ref §7.1 (`power3.inOut`) |
 
-- **Intensity: subtle.** No smooth-scroll library, no scroll reveals, no parallax, no nav shrink. **One exception, by user request (24 September 2026):** the home hero is a full-screen looping video — see below. Hover changes colour and underline only. Images do not zoom.
+- **Intensity: subtle.** No smooth-scroll library, no scroll reveals, no parallax, no nav shrink. Pages change with one slide, and the home page has its own choreography (both amendments, 6 December 2026). **One exception, by user request (24 September 2026):** the home hero is a full-screen looping video — see below. Hover changes colour and underline only. Images do not zoom.
 - The list-driven image swap (rooms by floor, venues) crossfades opacity over 300ms. On touch, tapping a row changes the image; nothing depends on hover alone.
 - `prefers-reduced-motion: reduce` sets every transition and animation to 0.01ms, and `scroll-behavior` to auto.
 
@@ -383,3 +383,47 @@ While it runs `<html>` has `cloth-live`: field sections turn clear so one contin
 - **still, always:** buttons, button-shaped links and chips (`rounded-*`), form fields and labels, the booking calendar (one widget), photos, panels, dialogs, the header, the nav, the hero, anything hidden. Links that read as plain text move like text; the text of an FAQ question moves, the row that opens it does not.
 Checked by a whole-site audit (30 pages, FR and EN): about 1,050 moving pieces, none left out, none tagged that did not move under a pointer sweep, and no control moving.
 
+## Amendment: page transitions (6 December 2026)
+
+User request: "implement this site's transition styles [mindmarket.com] on our site le comble. not blindly. understand what would go on our site." Reference read from its CSS and Swup setup, not copied.
+
+**Taken: the page change.** The next page slides up from below over the last, which steps back (94%, 6% lower, dimmed to 40%) over the indigo darkened to night (`color-mix` with black, not a new colour). The header and the mobile booking bar stay put. The arriving page has the panel radius (16px) on its leading edge and the 1px chaux rule around it, since both pages share the velvet and the edge would otherwise not read. Timing is `--duration-slow` with `--ease-in-out`, the menu overlay's pair, instead of the reference's 750ms and its own curve: one motion language for the site.
+
+- Built with the browser's View Transitions through React's `<ViewTransition>` (`src/components/layout/page-transition.tsx`, CSS in `globals.css` under "Page transition"). No library. It animates the root snapshot, which is the viewport, so the page being left recedes from the middle of what was on screen, as the reference's clipped container does.
+- Only path changes animate: hash links, the booking flow's steps, the lightbox and the FR/EN switch (a full load) do not. Back and forward change pages without the slide; scroll position is restored as before.
+- Browsers without View Transitions change pages instantly. Reduced motion: no animation (`::view-transition-*` added to the reduced-motion block, since `*` doesn't reach them).
+
+**Left behind, and why:**
+- the drawn-logo preloader: it holds every first visit for about two seconds, on a site whose first job is a booking;
+- the first-load rise of hero elements: the hero already has its own entrance (amendment, 25 September);
+- Lenis smooth scrolling: ruled out in §6. (Later the same day the user asked for smoothness, and wheel easing was added without Lenis: see the last amendment. Scroll reveals also came later, on the home page only.)
+
+## Amendment: home page motion (6 December 2026)
+
+User request: "i want a whole revamp of the home page in terms of transitions and interactions", after mindmarket.com. Plan approved before building. One idea throughout: the building's own material. Velvet comes over velvet as a sheet, every section comes off the bolt like silk, the gold thread of the 1831 workshop marks one word per heading, and the rooms move like a lift between four floors. Styled in `globals.css` ("Home motion"), driven by `src/components/sections/home-motion.tsx`.
+
+| Moment | What happens | From the reference | Changed for Le Comble |
+|---|---|---|---|
+| Hero → Navette | The hero pins; Navette slides over it on a velvet sheet (16px top corners, 1px chaux edge) while the hero steps back (92%, 4% lower) and dims to night. Scroll-driven, both ways. | sticky hero, rounded sheet over it | the page transition's edge and colours; the hero pins once its bottom reaches the screen's bottom, so on short phones its booking buttons are always seen first |
+| Sections | Once each: the warp rule draws down, then eyebrow, heading, text and actions unroll from the top a beat apart (120 / 220 / 340 / 460ms); photos unroll and settle from 112% inside their frames; list rows (facts, rooms, FAQ) draw left to right like the weft, 90ms apart. `--duration-reveal` 1000ms, `--ease-arrive`. | tile reveals | their bouncy ease left behind (it reads as tech, not as a restaurant); clip and fade only, so no text box moves under the jelly field |
+| Gold thread | Under complet / full, étages / floors, Jacquard, réservation / bookings, mariage / wedding, drawn after the heading. | drawn wavy underline | the hero's straight gold thread instead of a wave |
+| Rooms | The photo slot moves like a lift: a lower floor comes up from below, a higher one comes down. | (none) | replaces the crossfade |
+| Buttons | Fine pointer: a knot of thread grows in the left padding, in the label's colour (never gold on chaux). Pressed: 97%. Site-wide, so every page matches. | button icon dot | label left in place |
+| FAQ | Answers glide open and shut (`interpolate-size`, `::details-content`, where supported); the + turns into a −. Site-wide. | (none) | |
+
+- **Unchanged:** the hero's candlelight, turning word, live sittings and ribbon; the liquid cloth; the lightbox; the page transition.
+- **Safeguards:** nothing is held back without JavaScript (`motion-ready` is set by the script) or with reduced motion (everything stands still and visible, the hero does not pin). Browsers without scroll-driven animations get the reveals but not the pinned hero. Sections already on screen at load or on Back are shown in the same frame, without a blink.
+- **The sheet's velvet** is shifted to line up with the page's tile (and the cloth's sampling), so when it goes clear at the end of the handover nothing moves.
+- **Measured:** see the next amendment, which superseded the first numbers. No console errors; no horizontal overflow at 390 and 360. Not tested yet on Safari or Firefox.
+- **Left behind:** stacked sticky cards (they stack statistics; there are none), parallax beyond the hero, more marquees, custom cursors.
+
+## Amendment: smoothness pass (6 December 2026)
+
+User request: "make it smooth and optimize it for desktop and mobile both". Measured before changing anything (headless Chromium, real wheel and touch gestures through CDP, one effect switched off at a time), then fixed what the numbers named.
+
+- **The handover is attached only while it happens.** The scroll-driven animations used to stay attached all the way down the page, and the hero's endless pieces (ribbon, live dot, turning word, video) kept running under the sheet. Either one alone made every frame a full main-thread frame. Now `.hero-stack[data-sheet]` is `before`, `live` or `done` (`home-motion.tsx`, three IntersectionObservers, so a jump by link or Back is never missed): the animations exist only while `live`; at `done` the hero is hidden and everything in it is paused, its video included, and all of it resumes when uncovered.
+- **The live dot** breathes with a ring that scales and fades on its own layer, no longer an animated `box-shadow` repainted every frame.
+- **The cloth** draws only while it is bent by the pointer; at rest (where it equals the CSS velvet) the canvas is hidden and plain scrolling draws nothing. It used to redraw the whole screen on every scroll frame.
+- **Reveals** use `opacity` and `translate` (photos: `transform`), all of which run on the compositor (checked: none falls back to the main thread). The jelly field re-measures text after a section settles (`jelly:measure`). The rooms list's sticky photo slot no longer takes a photo reveal by mistake.
+- **Wheel easing** (`src/components/layout/smooth-wheel.tsx`, site-wide): a mouse wheel's ~100px jumps are eased (14% of the remaining distance per 60 fps frame, frame-rate independent). Mouse and trackpad only; touch keeps native scrolling; reduced motion keeps the browser's. Leaves alone: ctrl-zoom, sideways scrolling, anything that scrolls by itself (the phone menu), a page locked by the menu or lightbox. Keyboard, scrollbar and links take over at once. Written in place of Lenis, which could not be installed from this machine; same behaviour, no dependency.
+- **Measured after:** desktop 1440x810 at full CPU speed, 164 fps, no frame over 33ms. Phone 390x844, CPU slowed 4x: 68 to 94 fps across runs (before: 35 to 60). Desktop with the CPU slowed 4x, the equivalent of a very weak laptop: 15 to 25 fps while sections reveal during a fast fling, with a style recalculation as each section starts; the rest of the page at that speed is 70+ fps. Left as is: the only remedy measured was taking the reveals out.

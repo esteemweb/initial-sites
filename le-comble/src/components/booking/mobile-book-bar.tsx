@@ -34,7 +34,7 @@ export function MobileBookBar() {
   const room = page?.key === "room" ? roomType(page.room ?? "") : undefined;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 flex h-56 items-center border-t border-ink ground px-20 lg:hidden">
+    <div className="vt-book-bar fixed inset-x-0 bottom-0 z-30 flex h-56 items-center border-t border-ink ground px-20 lg:hidden">
       {room ? (
         <Link
           href={href(lang, "bookRoom", {}, { room: room.id })}

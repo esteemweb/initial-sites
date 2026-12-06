@@ -52,7 +52,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   return (
     <header
       className={cn(
-        "ground sticky top-0 z-40 border-b transition-colors duration-(--duration-fast)",
+        "ground vt-site-header sticky top-0 z-40 border-b transition-colors duration-(--duration-fast)",
         scrolled ? "border-ink" : "border-transparent",
       )}
     >

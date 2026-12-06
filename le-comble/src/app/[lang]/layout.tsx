@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { PageTransition } from "@/components/layout/page-transition";
+import { SmoothWheel } from "@/components/layout/smooth-wheel";
 import { BookingProvider } from "@/components/booking/booking-context";
 import { MobileBookBar } from "@/components/booking/mobile-book-bar";
 import { Lightbox } from "@/components/ui/lightbox";
@@ -49,6 +51,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <MobileBookBar />
           <Lightbox lang={lang} />
           <Cloth />
+          <PageTransition />
+          <SmoothWheel />
         </BookingProvider>
       </body>
     </html>

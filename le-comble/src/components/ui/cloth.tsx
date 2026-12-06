@@ -23,7 +23,10 @@ import { TRAIL, field, trailPoint, type TrailPoint } from "@/lib/jelly";
       link or button itself (only the text inside a link), forms, dialogs,
       photos, panels, the header, the nav, the hero.
 
-   Frames run only while something moves. Not attached for reduced motion,
+   Frames run only while something moves. At rest the cloth is exactly the
+   CSS velvet beneath it, so the canvas is hidden then and plain scrolling
+   draws nothing (amendment 6 Dec 2026: it used to redraw the whole screen
+   on every scroll frame, the biggest cost on desktop). Not attached for reduced motion,
    touch or a coarse pointer; the cloth also needs WebGL2 (without it the
    text still moves over the static velvet). */
 
@@ -97,6 +100,12 @@ export function Cloth() {
 
     let dead = false;
     let raf = 0;
+    let shown = true;
+    const rest = () => {
+      if (!shown) return;
+      canvas.style.visibility = "hidden";
+      shown = false;
+    };
     const pts: TrailPoint[] = [];
     const lens = { x: innerWidth / 2, y: innerHeight / 2, tx: innerWidth / 2, ty: innerHeight / 2, s: 0, vs: 0, ts: 0 };
     let last: { x: number; y: number } | null = null;
@@ -230,6 +239,7 @@ export function Cloth() {
           drawCloth?.(performance.now() / 1000);
           canvas.dataset.ready = "";
           document.documentElement.classList.add("cloth-live");
+          rest();
         };
       }
     }
@@ -245,14 +255,23 @@ export function Cloth() {
       lens.ts *= 0.92;
       lens.vs = (lens.vs + (lens.ts - lens.s) * 0.12) * 0.8;
       lens.s += lens.vs;
-      drawCloth?.(now);
       const moving =
         pts.length > 0 || Math.abs(lens.s) > 0.002 || Math.abs(lens.vs) > 0.002 || Math.abs(lens.tx - lens.x) + Math.abs(lens.ty - lens.y) > 0.5;
+      if (moving) {
+        drawCloth?.(now);
+        canvas.style.visibility = "";
+        shown = true;
+      } else rest();
       moveText(now, pts.length === 0);
       if (moving) raf = requestAnimationFrame(frame);
     };
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(frame);
+    };
+    // scrolling only needs a frame while the cloth is bent (it is drawn in
+    // page coordinates); at rest the CSS velvet scrolls by itself
+    const onScroll = () => {
+      if (shown) kick();
     };
 
     const move = (e: PointerEvent) => {
@@ -292,7 +311,8 @@ export function Cloth() {
 
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
-    window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("jelly:measure", later);
     window.addEventListener("resize", onResize);
     return () => {
       dead = true;
@@ -302,9 +322,11 @@ export function Cloth() {
       for (const t of targets) t.el.style.transform = "";
       window.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);
-      window.removeEventListener("scroll", kick);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("jelly:measure", later);
       window.removeEventListener("resize", onResize);
       document.documentElement.classList.remove("cloth-live");
+      canvas.style.visibility = "";
     };
   }, [path]);
 

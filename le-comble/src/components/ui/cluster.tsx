@@ -23,6 +23,7 @@ export function Cluster({
   id,
   warp = true,
   dark = false,
+  thread,
   children,
   action,
   className,
@@ -34,6 +35,8 @@ export function Cluster({
   id?: string;
   warp?: boolean;
   dark?: boolean;
+  /** One word of the title to carry the gold thread (home). */
+  thread?: string;
   children?: React.ReactNode;
   action?: React.ReactNode;
   className?: string;
@@ -43,15 +46,16 @@ export function Cluster({
     <div className={cn("flex flex-col", className)}>
       {warp && <span aria-hidden className="warp-rule mb-24" />}
       {eyebrow && (
-        <p className={cn("type-label mb-12", dark ? "text-chaux" : "text-ink")}>
+        <p data-part="eyebrow" className={cn("type-label mb-12", dark ? "text-chaux" : "text-ink")}>
           {eyebrow}
         </p>
       )}
-      <Heading id={id} className={SIZE[size]}>
-        <JellyText text={title} />
+      <Heading id={id} data-part="title" className={SIZE[size]}>
+        <JellyText text={title} thread={thread} />
       </Heading>
       {children && (
         <div
+          data-part="body"
           className={cn(
             "mt-24 flex max-w-prose flex-col gap-16",
             dark ? "text-chaux" : "text-ink",
@@ -60,7 +64,11 @@ export function Cluster({
           {children}
         </div>
       )}
-      {action && <div className="mt-32 flex flex-wrap items-center gap-24">{action}</div>}
+      {action && (
+        <div data-part="action" className="mt-32 flex flex-wrap items-center gap-24">
+          {action}
+        </div>
+      )}
     </div>
   );
 }
