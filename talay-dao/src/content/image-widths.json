@@ -1,0 +1,81 @@
+{
+  "/images/hero-bay-first-light.jpg": [
+    1280,
+    1920,
+    2560,
+    3840
+  ],
+  "/images/ridge-line-afternoon.jpg": [
+    1280,
+    1920,
+    2560,
+    3840
+  ],
+  "/images/shallows-after-dark.jpg": [
+    720,
+    1080,
+    1440
+  ],
+  "/images/tide-high-water-jetty.jpg": [
+    720,
+    1080,
+    1440
+  ],
+  "/images/tide-low-water-flats.jpg": [
+    720,
+    1080,
+    1440
+  ],
+  "/images/tide-turning-west-light.jpg": [
+    720,
+    1080,
+    1440
+  ],
+  "/images/villa-interior-lamplight.jpg": [
+    1280,
+    1920,
+    2560,
+    3840
+  ],
+  "/images/villa-terrace-morning.jpg": [
+    720,
+    1080,
+    1440
+  ],
+  "/images/villas/casuarina.jpg": [
+    720
+  ],
+  "/images/villas/driftwood.jpg": [
+    720
+  ],
+  "/images/villas/low-tide.jpg": [
+    720
+  ],
+  "/images/villas/mangrove.jpg": [
+    720
+  ],
+  "/images/villas/night-water.jpg": [
+    720
+  ],
+  "/images/villas/north-rocks.jpg": [
+    720
+  ],
+  "/images/villas/pandanus.jpg": [
+    720
+  ],
+  "/images/villas/sandbar.jpg": [
+    720
+  ],
+  "/images/villas/south-point.jpg": [
+    720
+  ],
+  "/images/villas/the-boathouse.jpg": [
+    720
+  ],
+  "/images/villas/the-kiln.jpg": [
+    720
+  ],
+  "/images/villas/the-long-room.jpg": [
+    720
+  ]
+}

@@ -71,8 +71,10 @@ structure instead.
   deliberately never published. To publish the site, the parent repo's
   `.gitignore` at `E:\demo-sites` still needs `!/talay-dao/` added — the
   user does that by hand.
-- Do not add `openai` or `sharp` back: neither is used. Next.js carries its
-  own optional `sharp`; images are served unoptimised regardless.
+- Do not add `openai` or `sharp` back as dependencies. Images are never
+  re-encoded at request time: `scripts/size-images.mjs` writes q90 copies
+  once (using the `sharp` Next.js installs for itself) and a custom loader
+  points srcset at them. Re-run the script after adding or replacing a photo.
 - On Next.js 16 (since 2026-09-26): `next build` uses Turbopack by default and
   there is no Webpack config to keep. `npm audit` is clean at 0. Vercel needs
   Node 20.9+ (its default is fine). Running `next dev` will create an

@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { recheckReveals } from "@/components/revealRegistry";
+import { jumpTo } from "@/components/SmoothScroll";
+import { collectScenes, updateScenes } from "@/components/scenes";
 
 /* Horizontal filmstrip — refs/tandjung-sari §2.
 
@@ -33,24 +36,65 @@ export function Rail({ children }: { children: React.ReactNode }) {
     const tr = track.current;
     if (!sp || !tr) return;
 
-    const mq = window.matchMedia("(min-width: 40rem)");
+    /* The height floor keeps landscape phones in vertical mode: a 390px-tall
+       panel cannot hold the hero ring. */
+    const mq = window.matchMedia("(min-width: 40rem) and (min-height: 32rem)");
+    const root = document.documentElement;
     let distance = 0;
     let frame = 0;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const scenes = () => {
+      if (!still) updateScenes();
+    };
+    collectScenes();
 
     const layout = () => {
       if (!mq.matches) {
         /* Vertical mode: hand the page back to normal flow. */
         sp.style.height = "";
         tr.style.transform = "";
-        document.documentElement.dataset.rail = "off";
+        root.dataset.rail = "off";
+        root.style.removeProperty("--rail-vw");
         distance = 0;
+        scenes();
+        recheckReveals();
         return;
       }
-      document.documentElement.dataset.rail = "on";
-      distance = Math.max(0, tr.scrollWidth - window.innerWidth);
+      root.dataset.rail = "on";
+      /* clientWidth, not innerWidth or 100vw: both of those include a classic
+         scrollbar, which left the last panel 17px under it on Windows. */
+      const visible = root.clientWidth;
+      root.style.setProperty("--rail-vw", `${visible}px`);
+      distance = Math.max(0, tr.scrollWidth - visible);
       /* Vertical room to travel == horizontal distance, so scrolling is 1:1. */
       sp.style.height = `${distance + window.innerHeight}px`;
       update();
+      scenes();
+      recheckReveals();
+    };
+
+    /* Tabbing to a control in an off-screen panel: bring its panel into view
+       through the page scroll, which is the only thing that moves the track.
+       The viewport is overflow: clip, so the browser cannot scroll it
+       sideways on its own and desync the transform. */
+    const onFocusIn = (e: FocusEvent) => {
+      if (distance <= 0 || !(e.target instanceof HTMLElement)) return;
+      const cw = root.clientWidth;
+      const r = e.target.getBoundingClientRect();
+      if (r.left >= 0 && r.right <= cw) return;
+      /* Centre the whole panel when it fits; in a panel wider than the
+         screen, bring the control itself in from the left. */
+      const panel = e.target.closest<HTMLElement>(".rail-track > section");
+      const target =
+        panel && panel.offsetWidth <= cw
+          ? panel.offsetLeft - (cw - panel.offsetWidth) / 2
+          : r.left - tr.getBoundingClientRect().left - cw / 4;
+      jumpTo(sp.offsetTop + Math.min(distance, Math.max(0, target)));
+      /* Move the track now rather than on the next frame, so the reveal
+         check measures the panel where it has landed. */
+      update();
+      scenes();
+      recheckReveals();
     };
 
     const update = () => {
@@ -61,6 +105,7 @@ export function Rail({ children }: { children: React.ReactNode }) {
         Math.max(0, (window.scrollY - top) / distance),
       );
       tr.style.transform = `translate3d(${-(progress * distance).toFixed(2)}px, 0, 0)`;
+      root.style.setProperty("--rail-progress", progress.toFixed(4));
     };
 
     const onScroll = () => {
@@ -68,6 +113,10 @@ export function Rail({ children }: { children: React.ReactNode }) {
       frame = requestAnimationFrame(() => {
         frame = 0;
         update();
+        scenes();
+        /* The reveal check on the scroll event measured the track before
+           this frame moved it, so a jump left on-screen panels hidden. */
+        recheckReveals();
       });
     };
 
@@ -75,6 +124,7 @@ export function Rail({ children }: { children: React.ReactNode }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", layout);
     mq.addEventListener("change", layout);
+    tr.addEventListener("focusin", onFocusIn);
 
     /* Panel widths depend on fonts and images settling. */
     const ro = new ResizeObserver(layout);
@@ -85,8 +135,11 @@ export function Rail({ children }: { children: React.ReactNode }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", layout);
       mq.removeEventListener("change", layout);
+      tr.removeEventListener("focusin", onFocusIn);
       ro.disconnect();
-      delete document.documentElement.dataset.rail;
+      delete root.dataset.rail;
+      root.style.removeProperty("--rail-vw");
+      root.style.removeProperty("--rail-progress");
     };
   }, []);
 

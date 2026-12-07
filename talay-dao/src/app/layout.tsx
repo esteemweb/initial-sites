@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Jost } from "next/font/google";
 import "./globals.css";
 import { Preloader } from "@/components/Preloader";
 import { Cursor } from "@/components/Cursor";
+import { SmoothScroll } from "@/components/SmoothScroll";
 
 /* Display: Cormorant Garamond. A high-contrast Garamond with genuine
    delicacy in the thin strokes — the register luxury hospitality actually
@@ -66,15 +67,15 @@ export default function RootLayout({
           Skip to content
         </a>
 
-        {/* Audit fix: every Reveal ships opacity-0 and is only un-hidden by
-            IntersectionObserver, so without JS the whole essay is invisible.
-            The copy is in the HTML either way; this makes it visible. */}
+        {/* Without JS the reveals, the split headings and the preloader are
+            never released, so the page would be a blank sheet. */}
         <noscript>
-          <style>{`[data-parallax]{opacity:1 !important;transform:none !important}`}</style>
+          <style>{`.split-char{opacity:1 !important;transform:none !important}.preloader{display:none !important}`}</style>
         </noscript>
 
         <Preloader />
         <Cursor />
+        <SmoothScroll />
 
         {children}
       </body>

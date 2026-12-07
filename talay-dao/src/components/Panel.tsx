@@ -45,7 +45,7 @@ export function Panel({
         /* ps-rail is NOT md-only. Below 48rem the panels used to fall back
            to a flat gutter and their content ran under the fixed rail, which
            only became visible once the rail stopped being transparent. */
-        bleed ? "" : "py-section-sm px-gutter-sm md:py-section md:px-gutter ps-rail",
+        bleed ? "" : "py-section-sm px-gutter-sm md:py-section md:px-gutter ps-rail md:ps-rail",
         className,
       ]
         .filter(Boolean)

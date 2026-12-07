@@ -81,6 +81,12 @@ function stop() {
   listening = false;
 }
 
+/* For layout changes that move elements without a scroll event, such as the
+   rail switching on after the reveals have already measured themselves. */
+export function recheckReveals() {
+  if (entries.size > 0) check();
+}
+
 export function registerReveal(el: HTMLElement, show: () => void, margin = 0.3) {
   const entry: Entry = {
     el,

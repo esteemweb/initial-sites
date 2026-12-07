@@ -45,18 +45,18 @@
   --text-label--line-height: 1;
   --text-label--letter-spacing: 0.1em;
 
-  --text-body: calc(15 / var(--vw) * var(--multiplier));
+  --text-body: calc(var(--n-body) / var(--vw) * var(--multiplier));
   --text-body--line-height: 1.6;
   --text-body--letter-spacing: 0em;
 
-  --text-body-lg: calc(15 / var(--vw) * var(--multiplier));
+  --text-body-lg: calc(var(--n-body-lg) / var(--vw) * var(--multiplier));
   --text-body-lg--line-height: 1.6;
 
-  --text-heading: calc(32 / var(--vw) * var(--multiplier));
+  --text-heading: calc(var(--n-heading) / var(--vw) * var(--multiplier));
   --text-heading--line-height: 1.28;
   --text-heading--letter-spacing: -0.01em;
 
-  --text-display: calc(40 / var(--vw) * var(--multiplier));
+  --text-display: calc(var(--n-display) / var(--vw) * var(--multiplier));
   --text-display--line-height: 1.15;
   --text-display--letter-spacing: -0.012em;
 
@@ -107,11 +107,6 @@
   --container-measure: 36rem;
   --container-narrow: 28rem;
 
-  /* Hero title sits LOW, not optically centred — the reference measures
-     its title centre at 80.6% of viewport height (refs/tandjung-sari §10).
-     Image dominates, type defers. */
-  --hero-title-top: 80%;
-
   /* One home for the booking bar height: the button uses it, and html's
      scroll-padding uses it so a focused element is never hidden behind the
      fixed bar. Audit finding, phase 3. */
@@ -138,33 +133,6 @@
   --field-height: 3rem;
   --dialog-width: 34rem;
 
-  /* Media inside a split panel is capped so the PANEL rhythm governs the
-     page, not the asset's aspect ratio. Without this an uncapped 3:4
-     portrait in a half-width column drove the 0.90 panel to 1.36 and the
-     authored rhythm stopped being what rendered. Added in phase 3. */
-  --panel-media-max: 68dvh;
-  /* Beats inside the long panel get their own, tighter cap. At the general
-     68dvh the three-beat row plus its heading came to ~950px inside a 514px
-     content box, so the panel clipped the heading off the top and the
-     captions off the bottom — which is why some images looked caption-less. */
-  --beat-media-max: var(--panel-media-max);
-  /* The villa index runs as one row across the rail, so each entry gets a
-     fixed column and the panel sizes itself to the twelve of them. */
-  /* An entry is now media (392px at 68dvh) + gap + caption, laid out
-     side by side, so the column has to fit all three rather than the
-     stacked width it needed before. */
-  --villa-column: 41rem;
-  --villa-media-max: var(--panel-media-max);
-
-  /* Horizontal panel WIDTHS, as multiples of the viewport. These are the
-     reference's own measured ratios (refs/tandjung-sari §2), closer to it
-     than the vertical port was: only the bookends are exactly 1.00. */
-  --panel-w-bookend: 100vw;
-  --panel-w-short: 67vw;
-  --panel-w-base: 93vw;
-  --panel-w-tall: 116vw;
-  --panel-w-long: 220vw;
-
   --panel-bookend: 100dvh;
   --panel-short: 75dvh;
   --panel-base: 90dvh;
@@ -181,6 +149,7 @@
      The gap between the tiers is the luxury signal. */
   --ease-settle: cubic-bezier(0.24, 0.43, 0.15, 0.97);
   --ease-standard: ease;
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-micro: 120ms;
   --duration-base: 300ms;
   --duration-reveal: 800ms;
@@ -251,8 +220,8 @@
   --c-canvas: #f1ecde;
   --c-surface: #fffbf2;
   --c-surface-sunk: #e8e1d3;
-  --c-ink: #544f45;
-  --c-ink-soft: #544f45;
+  --c-ink: #2b251f;
+  --c-ink-soft: #6b6357;
   --c-on-media: #fbf6ec;
   --c-hairline: #ded7c8;
   --c-hairline-strong: #93836c;
@@ -288,6 +257,12 @@
 :root {
   --c-rail-width: 4.5rem;
   --n-chapter: 176;
+  /* Revamp scale: the reference's 15/32/40 read as captions at 1440. */
+  --n-body: 17;
+  --n-body-lg: 20;
+  --n-heading: 40;
+  --n-display: 64;
+  --n-numeral: 88;
   --n-seal: 34;
   --n-wordmark: 17;
 }
@@ -302,6 +277,11 @@
        shrinks with it rather than staying put and bursting the column. */
     --c-rail-width: 2.75rem;
     --n-chapter: 112;
+    --n-body: 16;
+    --n-body-lg: 18;
+    --n-heading: 28;
+    --n-display: 44;
+    --n-numeral: 64;
     --n-seal: 22;
     --n-wordmark: 12;
   }
@@ -364,25 +344,6 @@ p {
   transition-timing-function: var(--ease-standard);
 }
 
-/* Written as the `transition` shorthand, not longhands. Both of these use
-   var(--duration-reveal); as separate longhand declarations Tailwind deduped
-   transition-duration into a single rule and stripped it from
-   .transition-reveal, leaving reveals with no duration at all. */
-@utility transition-reveal {
-  /* transform/opacity only — compositor-friendly. background-color was
-     removed here after the audit: it applied to text blocks that have no
-     background at all. The wash keeps its own utility below. */
-  transition:
-    opacity var(--duration-reveal) var(--ease-settle),
-    transform var(--duration-reveal) var(--ease-settle);
-}
-
-/* The one deliberate exception to "animate transform/opacity only": the
-   day/night wash IS a background-color animation. Scoped to that layer. */
-@utility transition-wash {
-  transition: background-color var(--duration-reveal) var(--ease-settle);
-}
-
 /* TAKEN — refs/tandjung-sari §8: the two-origin underline wipe. The origin
    flips between states so the line travels one direction rather than
    retracing. No colour change on hover, anywhere. */
@@ -414,41 +375,16 @@ p {
    closing panels may use h-panel-bookend. */
 /* TAKEN — refs/tandjung-sari §10: the hero title sits low in the frame,
    centred horizontally, with the scrim carrying its contrast. */
-/* inset-inline-start is the rail, not 0. A full-bleed panel has no
-   padding, so a title spanning 0->100% centres on the VIEWPORT centre
-   while the reader sees a content area that starts at the rail's edge.
-   Measured at 393px: title centre 197, optical centre 233 — a 36px bias
-   that reads as "everything is shoved left". */
-@utility hero-title {
-  position: absolute;
-  inset-inline-start: var(--rail-width);
-  inset-inline-end: 0;
-  top: var(--hero-title-top);
-  transform: translateY(-50%);
-}
-
-@utility max-h-panel-media { max-block-size: var(--panel-media-max); }
-
-/* A full-bleed layer that parallax can move without exposing a gap at the
-   top or bottom of the panel. Oversized on the block axis by the maximum
-   travel the rates below can produce. */
-@utility parallax-bleed {
-  position: absolute;
-  /* Oversized on BOTH axes: vertical mode travels on Y, the rail travels on
-     X, and either one exposes a gap at the panel edge if only the other
-     axis is padded. */
-  inset: -10%;
-}
-
 @utility h-booking-bar { block-size: var(--booking-bar-height); }
 
 @utility w-rail { inline-size: var(--rail-width); }
-@utility ps-rail { padding-inline-start: var(--rail-width); }
 
 @utility h-carousel {
   block-size: var(--carousel-stage);
 
-  @media (width >= 40rem) {
+  /* A landscape phone is wide enough for the large stage but too short
+     to hold it inside a one-screen panel. */
+  @media (width >= 40rem) and (height >= 32rem) {
     block-size: var(--carousel-stage-lg);
   }
 }
@@ -659,6 +595,52 @@ p {
   &::after { inset-block-end: 0; }
 }
 
+/* Controls on the lacquer spine. The page's accent outline is 2.4:1 on the
+   lacquer, so the ring uses the lifted tint here. */
+.rail-control {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity var(--duration-micro) var(--ease-settle);
+}
+.rail-control:hover { opacity: 0.7; }
+.site-rail :focus-visible { outline-color: var(--color-accent-lifted); }
+
+/* The chapter list opens as a lacquer sheet beside the spine. */
+.site-menu {
+  position: fixed;
+  inset: 0 auto 0 var(--rail-width);
+  margin: 0;
+  inline-size: min(22rem, calc(100vw - var(--rail-width)));
+  block-size: 100dvh;
+  max-block-size: none;
+  padding: var(--spacing-gutter);
+  border: 0;
+  border-inline-end: var(--border-hairline) solid var(--color-lacquer-deep);
+  background: var(--color-lacquer);
+  color: var(--color-on-media);
+}
+.site-menu:popover-open {
+  display: flex;
+  align-items: center;
+}
+.site-menu::backdrop { background: rgb(22 16 12 / 0.4); }
+.site-menu ul { display: grid; gap: var(--spacing-md); }
+.site-menu-link {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  line-height: 1.2;
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: var(--border-hairline);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--duration-micro) var(--ease-settle);
+}
+.site-menu-link:hover,
+.site-menu-link[aria-current="page"] { text-decoration-color: currentColor; }
+.site-menu :focus-visible { outline-color: var(--color-accent-lifted); }
+
 /* Rotated to read upward, as the reference's contact tab does. */
 @utility contact-tab {
   writing-mode: vertical-rl;
@@ -744,9 +726,6 @@ p {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  [data-parallax] {
-    transform: none !important;
-  }
 }
 
 
@@ -818,15 +797,19 @@ p {
 .split-word {
   display: inline-block;
   white-space: nowrap;
+  /* Letters rise out of the line rather than fading in place; the inset
+     leaves room for descenders and italic overhang at rest. */
+  clip-path: inset(-0.35em -0.15em -0.22em -0.15em);
 }
 
 .split-char {
   display: inline-block;
   opacity: 0;
-  transform: translateY(0.45em);
+  transform: translateY(115%) rotate(4deg);
+  transform-origin: 0 100%;
   transition:
-    opacity var(--duration-reveal) var(--ease-settle),
-    transform var(--duration-reveal) var(--ease-settle);
+    opacity 600ms var(--ease-arrive),
+    transform 1100ms var(--ease-arrive);
 }
 
 [data-split="shown"] .split-char {
@@ -927,22 +910,6 @@ p {
   }
 }
 
-/* ---- hero settle -------------------------------------------------
-   A single slow settle on arrival, NOT a loop. The house rule bans
-   infinite micro-animations; an entrance is a different thing. */
-[data-loaded="true"] .hero-settle img {
-  animation: hero-settle var(--duration-settle) var(--ease-settle) both;
-}
-
-@keyframes hero-settle {
-  from {
-    transform: scale(1.06);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
 /* ---- ornamental rule (refs §6: ~69x1px marks beside headings) ---- */
 .rule-mark::before {
   content: "";
@@ -999,9 +966,6 @@ p {
   .preloader {
     display: none;
   }
-  [data-loaded="true"] .hero-settle img {
-    animation: none;
-  }
 }
 
 /* ============================================================
@@ -1021,7 +985,9 @@ p {
   position: sticky;
   inset-block-start: 0;
   block-size: 100dvh;
-  overflow: hidden;
+  /* clip, not hidden: a hidden box is still scrollable, and focusing an
+     off-screen link scrolled it sideways out of step with the transform. */
+  overflow: clip;
 }
 
 [data-rail="on"] .rail-track {
@@ -1040,116 +1006,12 @@ p {
   min-block-size: 0;
 }
 
-[data-rail="on"] .rail-track > .panel-bookend { inline-size: var(--panel-w-bookend); }
-[data-rail="on"] .rail-track > .panel-short   { inline-size: var(--panel-w-short); }
-[data-rail="on"] .rail-track > .panel-base    { inline-size: var(--panel-w-base); }
-[data-rail="on"] .rail-track > .panel-tall    { inline-size: var(--panel-w-tall); }
-[data-rail="on"] .rail-track > .panel-long    { inline-size: var(--panel-w-long); }
-
-/* The long panel, in rail mode.
-
-   Its three beats were each given a third of a 2.20-viewport panel — about
-   1050px — while a 3:4 portrait inside a 100dvh panel can only ever be
-   ~393px wide. Every image therefore floated in ~650px of dead space, which
-   no amount of tuning the panel width would fix while the beats stacked
-   vertically.
-
-   So each beat lays out HORIZONTALLY here: media beside its caption. That
-   spends the width instead of wasting it, and three of them come to almost
-   exactly the 2.20 the reference measures. */
-[data-rail="on"] .rail-track > .panel-long .beats-row {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--spacing-3xl);
-}
-
-/* The long panel carries more vertical content than any other, so it takes
-   the gutter rather than the full section padding. */
-[data-rail="on"] .rail-track > .panel-long {
-  padding-block: var(--spacing-lg);
-}
-
-/* The villa index was a 3-column grid wrapping to four rows — fine for
-   vertical scroll, impossible inside a 100dvh panel, where it overflowed by
-   up to 1197px. In the rail it becomes ONE row of twelve fixed columns, and
-   the panel sizes to fit rather than forcing content into a fixed ratio.
-   Columns have a definite width, so max-content is well defined and text
-   still wraps normally inside them. */
-[data-rail="on"] .rail-track > .panel-villas {
-  inline-size: max-content;
-  /* Its heading runs three lines above a full-height entry, so it takes the
-     tightest padding of any panel. */
-  padding-block: var(--spacing-sm);
-}
-
 /* Carries a heading plus a 28rem carousel stage, so it takes the gutter
    rather than the full section padding. */
 [data-rail="on"] .rail-track > .panel-carousel {
   padding-block: var(--spacing-lg);
 }
 
-[data-rail="on"] .villa-index {
-  display: grid;
-  grid-template-columns: repeat(12, var(--villa-column));
-  gap: var(--spacing-xl);
-  align-items: start;
-}
-
-[data-rail="on"] .villa-index .isolate {
-  block-size: var(--villa-media-max);
-  max-block-size: none;
-}
-
-/* Same shape as a beat: media in one cell, the whole caption in the other,
-   so an entry is exactly as tall as its media rather than media + text. */
-[data-rail="on"] .villa-index > li > div {
-  display: grid;
-  grid-template-columns: auto minmax(14rem, 1fr);
-  align-items: start;
-  gap: var(--spacing-lg);
-}
-
-[data-rail="on"] .villa-index .isolate {
-  grid-row: 1 / -1;
-}
-
-[data-rail="on"] .villa-entry-text > *:first-child {
-  margin-block-start: 0;
-}
-
-[data-rail="on"] .panel-long .beats-row {
-  align-items: start;
-}
-
-/* A DEFINITE height, not a cap. The media is an aspect-ratio box in an
-   `auto` grid column; with only a max-height and no definite dimension it
-   resolves to zero width and vanishes. Giving it a real block-size lets the
-   aspect ratio derive the width. */
-[data-rail="on"] .panel-long .beat .isolate {
-  block-size: var(--beat-media-max);
-  max-block-size: none;
-}
-
-[data-rail="on"] .beat-caption > p:first-child {
-  margin-block-start: 0;
-}
-
-[data-rail="on"] .beat {
-  display: grid;
-  /* The caption column has a MINIMUM, not minmax(0, …). A zero minimum lets
-     the column collapse entirely when space is tight, which silently drops
-     the caption and leaves an image with no text beside it. */
-  grid-template-columns: auto minmax(18rem, var(--container-measure));
-  align-items: start;
-  gap: var(--spacing-xl);
-}
-
-/* The media keeps its own column; the caption takes the measure beside it. */
-[data-rail="on"] .beat > .isolate,
-[data-rail="on"] .beat > [data-parallax] {
-  grid-row: 1 / -1;
-}
 
 
 /* ============================================================
@@ -1172,6 +1034,14 @@ p {
    and the allow-discrete transitions, which are structural rules about
    one element, not composable utilities.
    ============================================================ */
+
+/* The wheel over the backdrop would otherwise scroll the page, and in rail
+   mode slide the panels, behind the open dialog. The stable gutter stops
+   the page shifting when the scrollbar is hidden. */
+html:has(.booking-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
 
 .booking-dialog {
   margin: auto;
@@ -1294,7 +1164,7 @@ textarea.field {
     color var(--duration-micro) var(--ease-settle);
 }
 .intent-tab:hover { background-color: var(--color-surface-sunk); }
-.intent-tab[aria-selected="true"] {
+.intent-tab[aria-pressed="true"] {
   background-color: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-accent-fg);
@@ -1320,4 +1190,292 @@ textarea.field {
 .submit-action:hover {
   background-color: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
+}
+
+/* Night tone: the evening chapters turn to lacquer, so the page darkens
+   toward the lamplit bookend instead of staying one cream from end to end. */
+.panel-night {
+  background-color: var(--color-lacquer);
+  --color-ink: #efe7d8;
+  --color-ink-soft: #b9ad99;
+  --color-hairline-strong: #7d6f5c;
+  color: var(--color-ink);
+}
+
+/* The single booking control: lacquer, so it reads as part of the rail's
+   chrome rather than a pair of cream blocks laid over the photographs. */
+.reserve-button {
+  background-color: var(--color-lacquer);
+  color: var(--color-on-media);
+  border: 1px solid color-mix(in oklab, var(--color-on-media) 18%, transparent);
+}
+.reserve-button:hover {
+  background-color: var(--color-lacquer-warm);
+}
+
+/* Chapter progress: the rail's accent thread fills in cream as the
+   track travels. */
+.site-rail::after {
+  content: "";
+  position: absolute;
+  inset-block: 16%;
+  inset-inline-end: 7px;
+  inline-size: 1px;
+  background: var(--color-on-media);
+  transform-origin: top;
+  transform: scaleY(var(--rail-progress, 0));
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-standard);
+  pointer-events: none;
+}
+[data-rail="on"] .site-rail::after {
+  opacity: 1;
+}
+
+/* Label roll: the word slides up and a copy rises behind it. */
+.label-roll {
+  display: inline-block;
+  overflow: clip;
+  line-height: 1.2;
+}
+.label-roll > span {
+  display: inline-block;
+  position: relative;
+  transition: translate 450ms var(--ease-arrive);
+}
+.label-roll > span::after {
+  content: attr(data-label);
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+  :hover > .label-roll > span {
+    translate: 0 -100%;
+  }
+}
+
+/* Pressed state for every control, so a click is felt. */
+button:active,
+a:active {
+  scale: 0.97;
+  transition: scale 100ms var(--ease-standard);
+}
+
+/* ============================================================
+   Cinematic scenes (Scene.tsx, scenes.ts).
+   Every scene is one screen. --p (0..1) is how far it has arrived and
+   --q (0..1) how far it has left; both default to the finished state, so
+   reduced motion and no-JS show each scene whole and still.
+   ============================================================ */
+.scene {
+  --p: 1;
+  --q: 0;
+  --scene-pad: clamp(1.5rem, 4.5vw, 5.5rem);
+  position: relative;
+  display: grid;
+  overflow: clip;
+  isolation: isolate;
+  background-color: var(--color-lacquer-deep);
+  color: var(--color-on-media);
+  min-block-size: 100svh;
+}
+[data-rail="on"] .rail-track > .scene {
+  inline-size: var(--rail-vw, 100vw);
+  block-size: 100dvh;
+  min-block-size: 0;
+}
+
+/* The photograph opens from a small frame to the full screen as the scene
+   arrives, settling from a push-in; as the scene leaves, it lags behind the
+   track and the whole scene darkens. */
+.scene-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: inset(calc((1 - var(--p)) * 9%) calc((1 - var(--p)) * 12%));
+}
+.scene-media img {
+  object-fit: cover;
+  scale: calc(1.18 - var(--p) * 0.1);
+  translate: calc(var(--q) * 8%) 0;
+}
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #0b0806;
+  opacity: calc(var(--q) * 0.45);
+  pointer-events: none;
+}
+
+/* Words arrive faster than the frame, so they slide in over it. */
+.scene-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  padding: var(--scene-pad);
+  padding-inline-start: calc(var(--rail-width) + var(--scene-pad));
+  opacity: clamp(0, calc(var(--p) * 2.2 - 0.9), 1);
+}
+[data-rail="on"] .scene-content {
+  translate: calc((1 - var(--p)) * 24vw) 0;
+}
+[data-rail="off"] .scene-content {
+  translate: 0 calc((1 - var(--p)) * 8vh);
+}
+
+/* bleed: words low on the left, over a scrim that only darkens where they sit */
+.scene-bleed .scene-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgb(11 8 6 / 0.82), rgb(11 8 6 / 0.25) 55%, rgb(11 8 6 / 0.1)),
+    linear-gradient(to right, rgb(11 8 6 / 0.45), transparent 60%);
+}
+
+/* still: the photograph takes 56% at full height, words in the rest */
+[data-rail="on"] .scene-still .scene-media {
+  inset-inline-start: 44%;
+}
+[data-rail="on"] .scene-still.scene-flip .scene-media {
+  inset-inline: var(--rail-width) 44%;
+}
+[data-rail="on"] .scene-still .scene-content {
+  inline-size: 44%;
+  justify-content: center;
+}
+[data-rail="on"] .scene-still.scene-flip .scene-content {
+  margin-inline-start: 56%;
+  inline-size: 44%;
+  padding-inline-start: var(--scene-pad);
+}
+/* Phones: a still becomes a bleed, the portrait fills the tall screen. */
+[data-rail="off"] .scene-still .scene-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(11 8 6 / 0.88), rgb(11 8 6 / 0.2) 60%);
+}
+
+/* card: an intertitle, words alone */
+.scene-card .scene-content {
+  justify-content: center;
+}
+/* In the rail an intertitle is narrower than a full screen and carries a
+   square photograph, so it reads as a beat between scenes, not a void. */
+[data-rail="on"] .rail-track > .scene-card {
+  inline-size: calc(var(--rail-vw, 100vw) * 0.78);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.scene-inset {
+  position: relative;
+  aspect-ratio: 1;
+  inline-size: min(78vw, 24rem);
+  margin: 0 var(--scene-pad) var(--scene-pad) calc(var(--rail-width) + var(--scene-pad));
+  clip-path: inset(calc((1 - var(--p)) * 22%));
+}
+[data-rail="on"] .scene-inset {
+  inline-size: auto;
+  block-size: min(52dvh, 34vw);
+  margin: 0 var(--scene-pad) 0 0;
+  translate: calc((1 - var(--p)) * 10vw) 6dvh;
+}
+.scene-inset img {
+  object-fit: cover;
+  scale: calc(1.2 - var(--p) * 0.12);
+}
+
+/* ---- scene type ---- */
+.scene-title {
+  font-family: var(--font-display);
+  font-size: min(8.5vw, 17dvh);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+.scene-numeral {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+  font-size: min(10vw, 20dvh);
+  line-height: 0.85;
+  letter-spacing: -0.045em;
+  color: color-mix(in oklab, var(--color-on-media) 92%, transparent);
+}
+.scene-still .scene-numeral {
+  font-size: min(6vw, 13dvh);
+}
+.scene-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.4vw, 3.1rem);
+  line-height: 1.06;
+  letter-spacing: -0.018em;
+  max-inline-size: 22ch;
+  text-wrap: balance;
+}
+.scene-eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--color-on-media) 72%, transparent);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.scene-eyebrow::before {
+  content: "";
+  inline-size: 3rem;
+  block-size: 1px;
+  background: var(--color-accent-lifted);
+}
+.scene-body {
+  font-size: var(--text-body-lg);
+  line-height: 1.65;
+  max-inline-size: 36rem;
+  color: color-mix(in oklab, var(--color-on-media) 80%, transparent);
+}
+.scene-next {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.scene-next .scene-title {
+  transition: letter-spacing 700ms var(--ease-arrive), color 400ms var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .scene-next:hover .scene-title {
+    letter-spacing: -0.01em;
+    color: var(--color-accent-lifted);
+  }
+}
+/* An intertitle carries the screen on its own, so its heading is set large. */
+.scene-card .scene-heading {
+  font-size: clamp(1.8rem, 3.2vw, 4.2rem);
+  max-inline-size: 18ch;
+}
+/* The ring panel in the rail: heading beside the ring, not above it, so the
+   ring keeps the full screen height. Same lacquer as the scenes, no seam. */
+[data-rail="on"] .rail-track > .panel-carousel {
+  display: grid;
+  /* The ring draws ~630px across (radius 260 + 110 thumbnails) outside its
+     own small box, so its column is sized to the ring, not to the box. */
+  grid-template-columns: minmax(14rem, 24rem) minmax(0, 44rem);
+  align-items: center;
+  justify-content: start;
+  column-gap: var(--spacing-3xl);
+  inline-size: var(--rail-vw, 100vw);
+}
+[data-rail="on"] .rail-track > .panel-carousel > :first-child {
+  margin-block-end: 0;
+}
+.panel-carousel.panel-night {
+  background-color: var(--color-lacquer-deep);
 }

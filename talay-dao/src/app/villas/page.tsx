@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import { Panel, Cluster } from "@/components/Panel";
-import { Media } from "@/components/Media";
-import { Reveal } from "@/components/Reveal";
 import { SplitText } from "@/components/SplitText";
-import { Parallax } from "@/components/Parallax";
+import { Scene } from "@/components/Scene";
 import { Rail } from "@/components/Rail";
 import { SiteChrome } from "@/components/SiteChrome";
 
@@ -26,18 +23,18 @@ export const metadata: Metadata = {
 /* Hoisted: static content, rebuilt on every render otherwise
    (audit finding, rendering-hoist-jsx). */
 const VILLAS = [
-  { n: "01", name: "North Rocks", line: "The furthest north, set against the boulders that close the bay. Shaded until eleven." },
-  { n: "02", name: "Casuarina", line: "Built around two existing trees rather than clearing them. The roof is cut to fit." },
-  { n: "03", name: "The Boathouse", line: "The oldest structure on the land, and the only one not built by the family." },
-  { n: "04", name: "Low Tide", line: "Sits closest to the water. At spring tides the steps are in the sea." },
-  { n: "05", name: "Pandanus", line: "Screened on three sides by planting that was already there in 1987." },
-  { n: "06", name: "The Long Room", line: "One room, eleven metres end to end, with doors on both long walls." },
-  { n: "07", name: "Mangrove", line: "Backs onto the tidal creek. The water arrives under the deck twice a day." },
-  { n: "08", name: "Driftwood", line: "Framed in timber recovered from the old jetty when it was replaced." },
-  { n: "09", name: "South Point", line: "The last villa before the headland, and the only one that sees the sunset whole." },
-  { n: "10", name: "The Kiln", line: "Stands where the lime kiln stood. The original floor was kept and levelled." },
-  { n: "11", name: "Sandbar", line: "Looks straight down the sandbar that appears for four hours either side of low water." },
-  { n: "12", name: "Night Water", line: "The darkest of the twelve, and the one the plankton reaches first." },
+  { n: "01", name: "North Rocks", src: "/images/villas/north-rocks.jpg", alt: "A thatched teak villa tucked between huge granite boulders above the bay, limestone islands in the haze.", line: "The furthest north, set against the boulders that close the bay. Shaded until eleven." },
+  { n: "02", name: "Casuarina", src: "/images/villas/casuarina.jpg", alt: "A timber deck with casuarina trunks rising straight through it, under a thatched roof cut around them.", line: "Built around two existing trees rather than clearing them. The roof is cut to fit." },
+  { n: "03", name: "The Boathouse", src: "/images/villas/the-boathouse.jpg", alt: "An old timber boathouse on stilts over clear shallows, seen past the bow of a moored longtail boat.", line: "The oldest structure on the land, and the only one not built by the family." },
+  { n: "04", name: "Low Tide", src: "/images/villas/low-tide.jpg", alt: "A villa on posts at the water's edge, its wooden steps running down into the sea.", line: "Sits closest to the water. At spring tides the steps are in the sea." },
+  { n: "05", name: "Pandanus", src: "/images/villas/pandanus.jpg", alt: "A small timber villa half hidden behind dense pandanus plants, a sliver of sea beyond.", line: "Screened on three sides by planting that was already there in 1987." },
+  { n: "06", name: "The Long Room", src: "/images/villas/the-long-room.jpg", alt: "A long, low timber room with its doors open, the sea visible straight through it.", line: "One room, eleven metres end to end, with doors on both long walls." },
+  { n: "07", name: "Mangrove", src: "/images/villas/mangrove.jpg", alt: "A villa deck on posts above a green tidal creek, framed by arching mangrove roots.", line: "Backs onto the tidal creek. The water arrives under the deck twice a day." },
+  { n: "08", name: "Driftwood", src: "/images/villas/driftwood.jpg", alt: "A villa framed in heavy, salt-bleached jetty timbers with old bolt holes, on a sandy beach.", line: "Framed in timber recovered from the old jetty when it was replaced." },
+  { n: "09", name: "South Point", src: "/images/villas/south-point.jpg", alt: "A villa veranda on the headland rocks, facing the sun setting behind a limestone island.", line: "The last villa before the headland, and the only one that sees the sunset whole." },
+  { n: "10", name: "The Kiln", src: "/images/villas/the-kiln.jpg", alt: "A villa on an old pale stone floor beside a ruined rubble wall from the lime kiln.", line: "Stands where the lime kiln stood. The original floor was kept and levelled." },
+  { n: "11", name: "Sandbar", src: "/images/villas/sandbar.jpg", alt: "The view from a thatched veranda down a long sandbar running out toward a limestone island.", line: "Looks straight down the sandbar that appears for four hours either side of low water." },
+  { n: "12", name: "Night Water", src: "/images/villas/night-water.jpg", alt: "A dark villa at dusk with one lamp lit, faint blue plankton glowing in the water below the deck.", line: "The darkest of the twelve, and the one the plankton reaches first." },
 ] as const;
 
 export default function Villas() {
@@ -45,102 +42,49 @@ export default function Villas() {
     <>
       <main id="main">
         <Rail>
-        {/* pattern: full-bleed hero, title low in frame at 80% with a
-            bottom-weighted scrim — refs/tandjung-sari §10 */}
-        <Panel height="bookend" bleed>
-          <Parallax rate={-0.06} className="parallax-bleed">
-          <Media
-            label="Villa terrace · morning"
-            vtName="gate-villas"
+          <Scene
+            variant="bleed"
             src="/images/villa-terrace-morning.jpg"
             alt="An empty timber villa terrace in the morning, framed by a weathered teak post."
-            ratio="fill"
-            className="hero-settle"
-            sizes="100vw"
+            vtName="gate-villas"
             priority
-            scrim
-          />
-          </Parallax>
-          <SplitText as="h1" className="hero-title text-center font-display text-display text-on-media" text="The Villas" />
-        </Panel>
+          >
+            <p className="scene-eyebrow">Chapter two</p>
+            <SplitText as="h1" className="scene-title" text="The Villas" />
+          </Scene>
 
-        {/* pattern: chapter marker as an oversized single typographic element
-            — refs/tandjung-sari §9, adjacent version: the reference uses a
-            date in Caslon, we use a count */}
-        <Panel height="short">
-          <Reveal>
-            <SplitText as="p" className="font-display text-chapter text-ink-soft" text="Twelve" />
-          </Reveal>
-          <Reveal index={1}>
-            <Cluster className="mt-cluster-heading">
-              <p className="text-body-lg">
-                They were built over nineteen years, one at a time, as the
-                family could afford them. Nothing was demolished to make room
-                for any of them, which is why no two share a plan and why the
-                numbering runs along the shore rather than in the order they
-                were finished.
-              </p>
-            </Cluster>
-          </Reveal>
-        </Panel>
+          <Scene variant="card" inset={{ src: "/images/gallery/carved-doorway.jpg", alt: "A carved teak doorway opening onto a bright courtyard." }}>
+            <SplitText as="p" className="scene-numeral" text="Twelve" />
+            <p className="scene-body">
+              They were built over nineteen years, one at a time, as the family
+              could afford them. Nothing was demolished to make room for any of
+              them, which is why no two share a plan and why the numbering runs
+              along the shore rather than in the order they were finished.
+            </p>
+            <p className="scene-eyebrow">North to south, about nine minutes end to end</p>
+          </Scene>
 
-        {/* pattern: index entry grid — design-system.md §8, which reuses the
-            three-beat tide pattern from refs/tandjung-sari §9 rather than
-            introducing a card the reference never had */}
-        <Panel height="long" className="panel-villas">
-          <Cluster eyebrow="Along the tideline" className="mb-md">
-            <SplitText as="h2" className="text-heading" text="The numbering runs north to south, and the walk from one end to the other takes about nine minutes." />
-          </Cluster>
+          {/* Not links: per-villa pages are not built, and the navigation
+              model forbids linking to a route that does not exist. */}
+          {VILLAS.map((villa, i) => (
+            <Scene key={villa.n} variant="still" src={villa.src} alt={villa.alt} flip={i % 2 === 1}>
+              <SplitText as="p" className="scene-numeral" text={villa.n} />
+              <h2 className="scene-heading">{villa.name}</h2>
+              <p className="scene-body">{villa.line}</p>
+            </Scene>
+          ))}
 
-          <ul className="villa-index grid gap-3xl sm:grid-cols-2 md:grid-cols-3 md:gap-xl">
-            {VILLAS.map((villa, i) => (
-              <li key={villa.n}>
-                <Reveal index={i % 3}>
-                  {/* Not a link. Per-villa detail pages are not built, and
-                      the navigation model (design-system.md §8) forbids
-                      linking to a route that does not exist. */}
-                  <Parallax rate={-0.14}>
-                  <Media
-                    label={`${villa.name} · exterior`}
-                    ratio="portrait"
-                    className="mx-auto max-h-panel-media"
-                  />
-                  </Parallax>
-                  {/* One cell for the whole caption, so the entry is as tall
-                      as its media rather than media + stacked text. */}
-                  <div className="villa-entry-text">
-                    <p className="font-sans text-label uppercase text-ink-soft">
-                      {villa.n}
-                    </p>
-                    <h3 className="mt-cluster-eyebrow text-heading">{villa.name}</h3>
-                    <p className="mt-cluster-eyebrow text-ink">{villa.line}</p>
-                  </div>
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-
-        {/* pattern: closing bookend that hands off to the next chapter
-            — refs/tandjung-sari §9, its `next` panel. The chain runs
-            story -> villas -> gallery -> story. */}
-        <Panel height="bookend" bleed>
-          <Parallax rate={-0.06} className="parallax-bleed">
-          <Media
-            label="Shallows after dark · long exposure"
-            vtName="gate-gallery"
+          <Scene
+            variant="still"
             src="/images/shallows-after-dark.jpg"
             alt="Faint bioluminescence breaking in shallow seawater on a moonless night."
-            ratio="fill"
-            className="hero-settle"
-            sizes="100vw"
-            scrim
-          />
-          </Parallax>
-          <a href="/gallery" className="hero-title block text-center">
-            <SplitText as="h2" className="link-wipe inline-block font-display text-display text-on-media" text="Gallery" />
-          </a>
-        </Panel>
+            vtName="gate-gallery"
+          >
+            <a href="/gallery" className="scene-next">
+              <span className="scene-eyebrow">Next chapter</span>
+              <SplitText as="span" className="scene-title" text="Gallery" />
+            </a>
+          </Scene>
         </Rail>
       </main>
 

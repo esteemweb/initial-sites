@@ -18,19 +18,15 @@ const nextConfig = {
     ];
   },
   images: {
-    /* Serve the source files byte-for-byte.
+    /* Never re-encode at request time. next/image's default optimiser turns
+       everything into q75 WebP, a second lossy pass that visibly flattened
+       the hazy gradients these plates are mostly made of.
 
-       next/image otherwise re-encodes every image to WebP at quality=75 by
-       default, whatever the source format is — so a lossless PNG still
-       reached the browser as a 75-quality WebP. Combined with an earlier
-       q82 WebP conversion step that meant two lossy passes over the same
-       photograph, which visibly flattened the hazy gradients these plates
-       are mostly made of.
-
-       Cost of this setting: no automatic resizing or srcset, so the full
-       file is sent at every viewport. Deliberate — quality was chosen over
-       weight here. */
-    unoptimized: true,
+       Instead scripts/size-images.mjs writes smaller copies once, at q90 with
+       full-resolution colour, and this loader points each srcset width at the
+       nearest one. The originals stay the largest candidate, untouched. */
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
   },
 };
 export default nextConfig;

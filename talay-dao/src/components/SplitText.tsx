@@ -14,9 +14,11 @@ import { registerReveal } from "@/components/revealRegistry";
    (--duration-stagger was `not measurable` on the reference, being applied
    from JS).
 
-   Accessibility: the visible text is split into spans, so the whole string is
-   also exposed once via an aria-label with the spans hidden from the
-   accessibility tree. Screen readers read the sentence, not the letters. */
+   Accessibility: the split spans are hidden from the accessibility tree and
+   the whole string is rendered once more as visually hidden text, so screen
+   readers read the sentence, not the letters. Real text rather than an
+   aria-label, which a <p> or <span> may not carry and which find-in-page
+   and translation ignore. */
 
 export function SplitText({
   text,
@@ -55,9 +57,9 @@ export function SplitText({
     <Tag
       ref={ref as never}
       className={className}
-      aria-label={text}
       data-split={shown ? "shown" : "hidden"}
     >
+      <span className="sr-only">{text}</span>
       {words.map((word, w) => (
         /* The inter-word space MUST sit outside .split-word. That span is
            inline-block, and trailing whitespace inside an inline-block is

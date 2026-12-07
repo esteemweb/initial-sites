@@ -1,5 +1,6 @@
 import { Logo } from "@/components/Logo";
 import { Booking } from "@/components/Booking";
+import { RailMenu, ContactTab } from "@/components/RailNav";
 
 /* Fixed chrome — refs/tandjung-sari §10, matched, with one deliberate
    divergence.
@@ -32,9 +33,8 @@ export function SiteChrome() {
     <>
       {/* ---- left vertical spine ---- */}
       <div className="site-rail pointer-events-none fixed inset-y-0 left-0 z-[99] flex w-rail flex-col items-center justify-between py-gutter-sm">
-        {/* The logo is the one interactive thing in the rail, so it alone
-            takes pointer events back and carries an accessible name; the
-            drawn seal and the wordmark are both presentational to a screen
+        {/* The rail itself ignores the pointer; each control takes it back.
+            The drawn seal and the wordmark are presentational to a screen
             reader, which reads the link's label instead. */}
         <a
           href="/"
@@ -44,19 +44,13 @@ export function SiteChrome() {
           <Logo />
         </a>
 
-        <span aria-hidden="true" className="flex flex-col items-center gap-md">
-          <span className="rail-tick" />
-          {/* the reference's hamburger sits as a pair of hairlines */}
-          <span className="hamburger-mark" />
-          <span className="rail-tick" />
-        </span>
+        <div className="flex flex-col items-center gap-md">
+          <span aria-hidden="true" className="rail-tick" />
+          <RailMenu />
+          <span aria-hidden="true" className="rail-tick" />
+        </div>
 
-        <span
-          aria-hidden="true"
-          className="contact-tab font-sans text-label uppercase"
-        >
-          Contact
-        </span>
+        <ContactTab />
       </div>
 
       {/* ---- top-right booking pair ---- */}

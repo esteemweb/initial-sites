@@ -1,11 +1,6 @@
-import { Panel, Cluster } from "@/components/Panel";
-import { Media } from "@/components/Media";
-import { Reveal } from "@/components/Reveal";
+import { Scene } from "@/components/Scene";
 import { SplitText } from "@/components/SplitText";
-import { Parallax } from "@/components/Parallax";
 import { Rail } from "@/components/Rail";
-import { RadialCarousel } from "@/components/RadialCarousel";
-import { GALLERY } from "@/content/gallery";
 import { SiteChrome } from "@/components/SiteChrome";
 
 /* Talay Dao — the homepage is the essay.
@@ -20,8 +15,9 @@ import { SiteChrome } from "@/components/SiteChrome";
    25-83 words, third person, past tense, no second person, no
    imperatives). Every word here is written for this project.
 
-   Panel rhythm — only the first and last are exactly one viewport:
-   bookend · short · base · tall · long · short · tall · bookend */
+   Cinematic rhythm: every chapter is one screen. Photographs that can fill
+   the screen do (bleed); portraits sit full height beside their words
+   (still); the times of day are intertitles (card). */
 
 /* Hoisted out of the component body: static content, rebuilt on every
    render otherwise. Audit finding (rendering-hoist-jsx). */
@@ -54,234 +50,108 @@ export default function Home() {
     <>
       <main id="main">
         <Rail>
-        {/* pattern: full-bleed hero, title low in frame at 80% with a
-            bottom-weighted scrim — refs/tandjung-sari §10 */}
-        <Panel height="bookend" bleed>
-          <Parallax rate={-0.06} className="parallax-bleed">
-          <Media
-            label="Bay at first light · limestone stacks"
-            vtName="gate-story"
+          <Scene
+            variant="bleed"
             src="/images/hero-bay-first-light.jpg"
             alt="Limestone stacks in Phang Nga Bay at first light, seen low across flat water."
-            ratio="fill"
-            className="hero-settle"
-            sizes="100vw"
+            vtName="gate-story"
             priority
-            scrim
-          />
-          </Parallax>
-          {/* The carousel sits on the landing screen, layered over the
-              scrimmed hero media. relative + z so it paints above the
-              absolutely positioned media beneath it. */}
-          {/* Sized down from the defaults for the hero: the title sits at
-              80% of the panel, so the expanded ring has to clear it. At the
-              default radius of 260 the bottom thumbnails landed on top of
-              the wordmark. mb lifts the whole block off the title. */}
-          {/* ps-rail: the title below is inset by the fixed rail (hero-title),
-              so the ring is inset the same way and the two share a centre. */}
-          <div className="relative z-10 mb-3xl w-full ps-rail">
-            <RadialCarousel
-              items={GALLERY}
-              radius={190}
-              thumbnailSize={90}
-              centerSize={320}
-              initialExpanded
-              introSpin
-            />
-          </div>
+          >
+            <p className="scene-eyebrow">Koh Yao Noi · Phang Nga Bay</p>
+            <SplitText as="h1" className="scene-title" text="Talay Dao" />
+          </Scene>
 
-          <SplitText as="h1" className="hero-title text-center font-display text-display text-on-media" text="Talay Dao" />
-        </Panel>
+          <Scene variant="card" inset={{ src: "/images/gallery/longtail-hull.jpg", alt: "A painted longtail boat drawn up on wet sand, limestone stacks behind." }}>
+            <SplitText as="p" className="scene-numeral" text="06:14" />
+            <p className="scene-body">
+              The longtail from Bang Rong takes forty minutes, and for most of
+              them there is nothing to look at but water. Then the limestone
+              comes up out of the bay, one stack, then a dozen, and Koh Yao
+              Noi arranges itself behind them, low and green and almost
+              entirely unlit.
+            </p>
+          </Scene>
 
-        {/* pattern: chapter marker as an oversized single typographic
-            element — refs/tandjung-sari §9, adjacent version: the reference
-            uses a date in Caslon ("1960's,"), we use a time of day */}
-        <Panel height="short">
-          <Reveal>
-            <SplitText as="p" className="font-display text-chapter text-ink-soft" text="06:14" />
-          </Reveal>
-          <Reveal index={1}>
-            <Cluster className="mt-cluster-heading">
-              <p className="text-body-lg">
-                The longtail from Bang Rong takes forty minutes, and for most of
-                them there is nothing to look at but water. Then the limestone
-                comes up out of the bay — one stack, then a dozen — and Koh Yao
-                Noi arranges itself behind them, low and green and almost
-                entirely unlit.
-              </p>
-            </Cluster>
-          </Reveal>
-        </Panel>
+          <Scene
+            variant="still"
+            src="/images/villa-terrace-morning.jpg"
+            alt="An empty timber villa terrace in the morning, framed by a weathered teak post."
+          >
+            <p className="scene-eyebrow">The plan</p>
+            <SplitText as="h2" className="scene-heading" text="Twelve villas were set along a single tideline, and nothing was built behind them." />
+            <p className="scene-body">
+              The land rises steeply a hundred metres inland, which settled the
+              plan before anyone drew it. Every villa faces the same water at
+              the same angle, and none of them can see another. The count was
+              fixed at twelve because thirteen would have required clearing
+              the ridge.
+            </p>
+          </Scene>
 
-        {/* pattern: split image and text, ratio free per panel
-            — refs/tandjung-sari §2 (its splits are not fixed either) */}
-        <Panel height="base">
-          <div className="grid items-center gap-xl md:grid-cols-2 md:gap-3xl">
-            <Reveal>
-              <Parallax rate={-0.14}>
-              <Media
-                label="Villa terrace · morning"
-                src="/images/villa-terrace-morning.jpg"
-                alt="An empty timber villa terrace in the morning, framed by a weathered teak post."
-                ratio="portrait"
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className="mx-auto max-h-panel-media"
-              />
-              </Parallax>
-            </Reveal>
-            <Reveal index={1}>
-              <Cluster eyebrow="The plan">
-                <SplitText as="h2" className="text-heading" text="Twelve villas were set along a single tideline, and nothing was built behind them." />
-                <p className="mt-cluster-heading">
-                  The land rises steeply a hundred metres inland, which settled
-                  the plan before anyone drew it. Every villa faces the same
-                  water at the same angle, and none of them can see another. The
-                  count was fixed at twelve because thirteen would have required
-                  clearing the ridge.
-                </p>
-              </Cluster>
-            </Reveal>
-          </div>
-        </Panel>
-
-        {/* pattern: statement over full-bleed media with scrim
-            — refs/tandjung-sari §9 (its split-image-text-overlay panels) */}
-        <Panel height="tall" bleed className="justify-end">
-          <Parallax rate={-0.06} className="parallax-bleed">
-          <Media
-            label="Ridge line · afternoon shade"
+          <Scene
+            variant="bleed"
             src="/images/ridge-line-afternoon.jpg"
             alt="A steep jungle ridge rising behind a narrow shoreline in afternoon shade."
-            ratio="fill"
-            className="hero-settle"
-            sizes="100vw"
-            scrim
-          />
-          </Parallax>
-          {/* A bleed panel skips Panel's padding, so this content block carries
-              its own — and must carry the rail clearance with it, or it sits
-              under the lacquer the way the chapter numerals used to. */}
-          <div className="relative px-gutter-sm pb-section-sm ps-rail md:px-gutter md:pb-section">
-            <Reveal>
-              <Cluster>
-                <SplitText as="h2" className="text-heading text-on-media" text="The island has no streetlights, and the owners declined to add any." />
-                <p className="mt-cluster-heading text-on-media">
-                  Power arrives on a single line from the mainland and goes down
-                  often enough that the lamps in each villa were chosen for how
-                  they look unlit. The generator runs the kitchen and nothing
-                  else.
-                </p>
-              </Cluster>
-            </Reveal>
-          </div>
-        </Panel>
+          >
+            <SplitText as="h2" className="scene-heading" text="The island has no streetlights, and the owners declined to add any." />
+            <p className="scene-body">
+              Power arrives on a single line from the mainland and goes down
+              often enough that the lamps in each villa were chosen for how
+              they look unlit. The generator runs the kitchen and nothing else.
+            </p>
+          </Scene>
 
-        {/* pattern: the long multi-beat panel — refs/tandjung-sari §9,
-            its 2.20-viewport history-timeline section, ported to 2.25 */}
-        <Panel height="long">
-          <Cluster eyebrow="A day, in three parts" className="mb-lg">
-            <SplitText as="h2" className="text-heading" text="The tide moves four metres here, so the shoreline is a different shape twice a day." />
-          </Cluster>
+          <Scene variant="card" inset={{ src: "/images/gallery/planting-path.jpg", alt: "A sandy path running down to the water between dense planting." }}>
+            <p className="scene-eyebrow">A day, in three parts</p>
+            <SplitText as="h2" className="scene-heading" text="The tide moves four metres here, so the shoreline is a different shape twice a day." />
+          </Scene>
 
-          <div className="beats-row grid gap-3xl md:grid-cols-3 md:gap-xl">
-            {TIDE_BEATS.map((beat, i) => (
-              <Reveal key={beat.time} index={i} className="beat">
-                <Parallax rate={-0.14}>
-                <Media
-                  label={beat.shot}
-                  src={beat.src}
-                  alt={beat.alt}
-                  ratio="portrait"
-                  sizes="(min-width: 768px) 33vw, 100vw"
-                  className="mx-auto max-h-panel-media"
-                />
-                </Parallax>
-                {/* One grid cell, not two. Previously each paragraph took
-                    its own row while the media spanned both, so the time
-                    label sat in a 308px-tall row and the beat was 166px
-                    taller than its own media — which is what forced the
-                    media to be shrunk in the first place. */}
-                <div className="beat-caption">
-                  <p className="font-sans text-label uppercase text-ink-soft">
-                    {beat.time}
-                  </p>
-                  <p className="mt-cluster-eyebrow">{beat.body}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </Panel>
+          {TIDE_BEATS.map((beat, i) => (
+            <Scene key={beat.time} variant="still" src={beat.src} alt={beat.alt} flip={i % 2 === 1}>
+              <SplitText as="p" className="scene-numeral" text={beat.time} />
+              <p className="scene-eyebrow">{beat.shot}</p>
+              <p className="scene-body">{beat.body}</p>
+            </Scene>
+          ))}
 
-        {/* pattern: chapter marker — as above */}
-        <Panel height="short">
-          <Reveal>
-            <SplitText as="p" className="font-display text-chapter text-ink-soft" text="19:52" />
-          </Reveal>
-          <Reveal index={1}>
-            <Cluster className="mt-cluster-heading">
-              <p className="text-body-lg">
-                Sunset is not an event on this coast so much as a change of
-                material. The water stops reflecting and starts absorbing, and
-                the karsts lose their depth and become flat cut-outs against
-                what is left of the light.
-              </p>
-            </Cluster>
-          </Reveal>
-        </Panel>
+          <Scene variant="card" inset={{ src: "/images/gallery/hanging-lantern.jpg", alt: "A brass lantern hanging from the eaves against the evening sky." }}>
+            <SplitText as="p" className="scene-numeral" text="19:52" />
+            <p className="scene-body">
+              Sunset is not an event on this coast so much as a change of
+              material. The water stops reflecting and starts absorbing, and
+              the karsts lose their depth and become flat cut-outs against
+              what is left of the light.
+            </p>
+          </Scene>
 
-        {/* pattern: split image and text — as above, inverted order so the
-            media falls on the opposite side from the earlier split */}
-        <Panel height="tall">
-          <div className="grid items-center gap-xl md:grid-cols-2 md:gap-3xl">
-            <Reveal className="md:order-2">
-              <Parallax rate={-0.14}>
-              <Media
-                label="Shallows after dark · long exposure"
-                src="/images/shallows-after-dark.jpg"
-                alt="Faint bioluminescence breaking in shallow seawater on a moonless night."
-                ratio="portrait"
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className="mx-auto max-h-panel-media"
-              />
-              </Parallax>
-            </Reveal>
-            <Reveal index={1} className="md:order-1">
-              <Cluster eyebrow="Below">
-                <SplitText as="h2" className="text-heading" text="After dark the water does the lighting, and it does it unreliably." />
-                <p className="mt-cluster-heading">
-                  For a few weeks around the new moon the plankton in the
-                  shallows carry a cold blue light that breaks wherever the
-                  surface is disturbed — a foot, an oar, a fish turning. It is
-                  what the house is named for. It does not happen on request,
-                  and the staff have learned not to promise it.
-                </p>
-              </Cluster>
-            </Reveal>
-          </div>
-        </Panel>
+          <Scene
+            variant="still"
+            flip
+            src="/images/shallows-after-dark.jpg"
+            alt="Faint bioluminescence breaking in shallow seawater on a moonless night."
+          >
+            <p className="scene-eyebrow">Below</p>
+            <SplitText as="h2" className="scene-heading" text="After dark the water does the lighting, and it does it unreliably." />
+            <p className="scene-body">
+              For a few weeks around the new moon the plankton in the shallows
+              carry a cold blue light that breaks wherever the surface is
+              disturbed: a foot, an oar, a fish turning. It is what the house
+              is named for. It does not happen on request, and the staff have
+              learned not to promise it.
+            </p>
+          </Scene>
 
-        {/* pattern: closing bookend that hands off to the next chapter
-            — refs/tandjung-sari §9, its `next` panel */}
-        <Panel height="bookend" bleed>
-          <Parallax rate={-0.06} className="parallax-bleed">
-          <Media
-            label="Villa interior · lamplight"
-            vtName="gate-villas"
+          <Scene
+            variant="bleed"
             src="/images/villa-interior-lamplight.jpg"
             alt="A timber villa interior at night, lit by a single low lamp."
-            ratio="fill"
-            className="hero-settle"
-            sizes="100vw"
-            scrim
-          />
-          </Parallax>
-          {/* The navigation model: chapters hand off through the closing
-              bookend, since there is no nav bar (design-system.md §8).
-              link-wipe from refs/tandjung-sari §8. */}
-          <a href="/villas" className="hero-title block text-center">
-            <SplitText as="h2" className="link-wipe inline-block font-display text-display text-on-media" text="The Villas" />
-          </a>
-        </Panel>
+            vtName="gate-villas"
+          >
+            <a href="/villas" className="scene-next">
+              <span className="scene-eyebrow">Next chapter</span>
+              <SplitText as="span" className="scene-title" text="The Villas" />
+            </a>
+          </Scene>
         </Rail>
       </main>
 

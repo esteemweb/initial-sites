@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import {
   motion,
   AnimatePresence,
@@ -12,7 +12,7 @@ import {
   type Variants,
   type MotionValue,
 } from "motion/react";
-import { X } from "lucide-react";
+import { CircleDashed } from "lucide-react";
 
 /* Radial carousel.
 
@@ -36,6 +36,8 @@ import { X } from "lucide-react";
 export interface GalleryItem {
   id: string | number;
   url: string;
+  /* A small copy for the ring; the centre card keeps the full file. */
+  thumb?: string;
   title?: string;
 }
 
@@ -66,6 +68,13 @@ export const RadialCarousel: React.FC<RadialCarouselProps> = ({
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPanning, setIsPanning] = useState(false);
   const reduced = useReducedMotion();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const showAllRef = useRef<HTMLButtonElement>(null);
+  /* Switching view unmounts the focused button, so focus is handed to its
+     counterpart in the new view. Only after a user switch, never on mount. */
+  const focusAfter = useRef<"center" | "ring" | null>(null);
+  /* A drag that ends on a thumbnail also fires its click. */
+  const panned = useRef(false);
 
   const [responsiveSizes, setResponsiveSizes] = useState({
     radius,
@@ -74,28 +83,42 @@ export const RadialCarousel: React.FC<RadialCarouselProps> = ({
   });
 
   useEffect(() => {
+    /* Bail out when the breakpoint has not changed, so dragging a window
+       edge does not re-render the ring on every resize event. */
+    const setSizes = (next: typeof responsiveSizes) =>
+      setResponsiveSizes((prev) =>
+        prev.radius === next.radius &&
+        prev.thumbnailSize === next.thumbnailSize &&
+        prev.centerSize === next.centerSize
+          ? prev
+          : next,
+      );
     const updateSizes = () => {
-      const width = window.innerWidth;
+      /* On a short landscape screen the height is the limit, not the width. */
+      const width =
+        window.innerHeight < 512
+          ? Math.min(window.innerWidth, window.innerHeight)
+          : window.innerWidth;
       if (width < 400) {
-        setResponsiveSizes({
+        setSizes({
           radius: Math.min(radius, 110),
           thumbnailSize: Math.min(thumbnailSize, 70),
           centerSize: Math.min(centerSize, 260),
         });
       } else if (width < 640) {
-        setResponsiveSizes({
+        setSizes({
           radius: Math.min(radius, 140),
           thumbnailSize: Math.min(thumbnailSize, 80),
           centerSize: Math.min(centerSize, 300),
         });
       } else if (width < 1024) {
-        setResponsiveSizes({
+        setSizes({
           radius: Math.min(radius, 200),
           thumbnailSize: Math.min(thumbnailSize, 90),
           centerSize: Math.min(centerSize, 340),
         });
       } else {
-        setResponsiveSizes({ radius, thumbnailSize, centerSize });
+        setSizes({ radius, thumbnailSize, centerSize });
       }
     };
     updateSizes();
@@ -129,12 +152,29 @@ export const RadialCarousel: React.FC<RadialCarouselProps> = ({
     };
   }, [introSpin, reduced, rotation]);
 
-  const toggleExpand = useCallback(() => setIsExpanded((prev) => !prev), []);
+  const toggleExpand = useCallback(() => {
+    focusAfter.current = "ring";
+    setIsExpanded((prev) => !prev);
+  }, []);
 
-  const handleItemClick = (index: number) => {
+  /* detail is 0 for a keyboard activation, which a stale drag flag must not
+     swallow. */
+  const handleItemClick = (index: number, e: React.MouseEvent) => {
+    if (panned.current && e.detail !== 0) return;
+    focusAfter.current = "center";
     setActiveIndex(index);
     setIsExpanded(false);
   };
+
+  useEffect(() => {
+    const target = focusAfter.current;
+    focusAfter.current = null;
+    if (target === "center") showAllRef.current?.focus();
+    else if (target === "ring")
+      stageRef.current
+        ?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)
+        ?.focus();
+  }, [isExpanded, activeIndex]);
 
   const containerVariants: Variants = {
     collapsed: {
@@ -150,7 +190,12 @@ export const RadialCarousel: React.FC<RadialCarouselProps> = ({
   const active = items[activeIndex];
 
   return (
-    <div className="h-carousel relative flex w-full touch-pan-y select-none items-center justify-center overflow-visible">
+    <div
+      ref={stageRef}
+      onPointerDownCapture={() => {
+        panned.current = false;
+      }}
+      className="h-carousel relative flex w-full touch-pan-y select-none items-center justify-center overflow-visible">
       <AnimatePresence mode="popLayout">
         {!isExpanded ? (
           <motion.div
@@ -170,18 +215,21 @@ export const RadialCarousel: React.FC<RadialCarouselProps> = ({
               <motion.img
                 layoutId={`img-${active.id}`}
                 src={active.url}
+                srcSet={srcSet(active)}
+                sizes={`${responsiveSizes.centerSize}px`}
                 alt={active.title ?? ""}
                 className="h-full w-full object-cover"
                 draggable={false}
               />
 
               <button
+                ref={showAllRef}
                 type="button"
                 onClick={toggleExpand}
                 aria-label="Show all images"
                 className="transition-micro absolute right-md top-md flex h-10 w-10 items-center justify-center border border-hairline-strong bg-surface text-ink hover:bg-surface-sunk"
               >
-                <X size={18} aria-hidden="true" />
+                <CircleDashed size={18} aria-hidden="true" />
               </button>
             </motion.div>
           </motion.div>
@@ -195,7 +243,10 @@ export const RadialCarousel: React.FC<RadialCarouselProps> = ({
             className={`relative flex h-full w-full cursor-grab items-center justify-center active:cursor-grabbing ${
               isPanning ? "touch-none" : "touch-pan-y"
             }`}
-            onPanStart={() => setIsPanning(true)}
+            onPanStart={() => {
+              panned.current = true;
+              setIsPanning(true);
+            }}
             onPanEnd={() => setIsPanning(false)}
             onPan={(_, info) => {
               rotation.set(rotation.get() + info.delta.x * 0.5);
@@ -208,12 +259,13 @@ export const RadialCarousel: React.FC<RadialCarouselProps> = ({
                 <Item
                   key={item.id}
                   item={item}
+                  index={index}
                   baseAngle={baseAngle}
                   radius={responsiveSizes.radius}
                   thumbnailSize={responsiveSizes.thumbnailSize}
                   rotation={smoothRotation}
                   reduced={!!reduced}
-                  onClick={() => handleItemClick(index)}
+                  onClick={(e) => handleItemClick(index, e)}
                 />
               );
             })}
@@ -224,18 +276,25 @@ export const RadialCarousel: React.FC<RadialCarouselProps> = ({
   );
 };
 
+/* Both images share a layoutId, so each carries both files and the browser
+   picks by displayed size. 240 and 800 are the widths the files are cut to. */
+const srcSet = (item: GalleryItem) =>
+  item.thumb ? `${item.thumb} 240w, ${item.url} 800w` : undefined;
+
 interface ItemProps {
   item: GalleryItem;
+  index: number;
   baseAngle: number;
   radius: number;
   thumbnailSize: number;
   rotation: MotionValue<number>;
   reduced: boolean;
-  onClick: () => void;
+  onClick: (e: React.MouseEvent) => void;
 }
 
 const Item: React.FC<ItemProps> = ({
   item,
+  index,
   baseAngle,
   radius,
   thumbnailSize,
@@ -280,6 +339,7 @@ const Item: React.FC<ItemProps> = ({
       <motion.button
         type="button"
         onClick={onClick}
+        data-index={index}
         aria-label={item.title ?? "Open image"}
         layoutId={`card-${item.id}`}
         style={{ width: thumbnailSize, height: thumbnailSize }}
@@ -287,7 +347,9 @@ const Item: React.FC<ItemProps> = ({
       >
         <motion.img
           layoutId={`img-${item.id}`}
-          src={item.url}
+          src={item.thumb ?? item.url}
+          srcSet={srcSet(item)}
+          sizes={`${thumbnailSize}px`}
           alt=""
           className="h-full w-full object-cover"
           draggable={false}

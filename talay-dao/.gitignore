@@ -17,3 +17,6 @@ next-env.d.ts
 # Working notes the site does not need to build: the design-reference
 # teardown of a third-party hotel site. Kept on disk, never published.
 refs/
+
+# Raw image-generation output; the sized copies in public/ are what ships.
+generated/

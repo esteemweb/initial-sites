@@ -25,9 +25,9 @@ import { X } from "lucide-react";
 
 export type Intent = "room" | "table";
 
-const INTENTS: { id: Intent; button: string; tab: string; heading: string }[] = [
-  { id: "room", button: "Book Room", tab: "A villa", heading: "Enquire about a villa" },
-  { id: "table", button: "Book Table", tab: "A table", heading: "Enquire about a table" },
+const INTENTS: { id: Intent; tab: string; heading: string }[] = [
+  { id: "room", tab: "A villa", heading: "Enquire about a villa" },
+  { id: "table", tab: "A table", heading: "Enquire about a table" },
 ];
 
 /* Twelve villas sleeping two to four, and a kitchen that runs one dinner
@@ -38,7 +38,22 @@ const SITTINGS = ["18:30", "19:00", "19:30", "20:00", "20:30"];
 
 type Errors = Partial<Record<string, string>>;
 
-const today = () => new Date().toISOString().slice(0, 10);
+/* The visitor's local date. toISOString() is UTC, which is a day off for
+   part of every day east or west of Greenwich. */
+const localToday = () => {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+/* Visual order of the fields, so focus goes to the first error on screen. */
+const FIELD_ORDER: Record<Intent, string[]> = {
+  room: ["arrive", "depart", "name", "email"],
+  table: ["date", "name", "email"],
+};
+
+/* Lets other chrome (the rail's contact tab) open this dialog. */
+export const ENQUIRE_EVENT = "talaydao:enquire";
 
 export function Booking() {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -48,6 +63,11 @@ export function Booking() {
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  /* Set when the dialog opens, never during render: a static page would
+     otherwise carry the build date as the earliest bookable day. */
+  const [minDate, setMinDate] = useState("");
+  const backdropDown = useRef(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const uid = useId();
   const f = (name: string) => `${uid}-${name}`;
 
@@ -77,6 +97,7 @@ export function Booking() {
   }, []);
 
   const open = (next: Intent) => {
+    setMinDate(localToday());
     setIntent(next);
     setErrors({});
     setSent(null);
@@ -84,16 +105,35 @@ export function Booking() {
     setIsOpen(true);
   };
 
+  useEffect(() => {
+    const onEnquire = () => open("room");
+    document.addEventListener(ENQUIRE_EVENT, onEnquire);
+    return () => document.removeEventListener(ENQUIRE_EVENT, onEnquire);
+  }, []);
+
+  /* The form unmounts on submit, taking focus with it. */
+  useEffect(() => {
+    if (sent) headingRef.current?.focus();
+  }, [sent]);
+
   /* A backdrop click is reported as a click on the dialog itself, so the
-     test is whether the point fell outside its own box — not whether the
-     target was a child. */
-  const onDialogClick = (e: React.MouseEvent<HTMLDialogElement>) => {
-    if (e.target !== e.currentTarget) return;
+     test is whether the point fell outside its own box, not whether the
+     target was a child. The press must also start on the backdrop: a text
+     selection dragged out of a field ends there too. */
+  const onBackdrop = (e: React.MouseEvent<HTMLDialogElement>) => {
+    if (e.target !== e.currentTarget) return false;
     const b = e.currentTarget.getBoundingClientRect();
-    const inside =
-      e.clientX >= b.left && e.clientX <= b.right &&
-      e.clientY >= b.top && e.clientY <= b.bottom;
-    if (!inside) setIsOpen(false);
+    return (
+      e.clientX < b.left || e.clientX > b.right ||
+      e.clientY < b.top || e.clientY > b.bottom
+    );
+  };
+  const onDialogPointerDown = (e: React.PointerEvent<HTMLDialogElement>) => {
+    backdropDown.current = onBackdrop(e);
+  };
+  const onDialogClick = (e: React.MouseEvent<HTMLDialogElement>) => {
+    if (backdropDown.current && onBackdrop(e)) setIsOpen(false);
+    backdropDown.current = false;
   };
 
   const validate = (data: FormData): Errors => {
@@ -111,11 +151,14 @@ export function Booking() {
       const arrive = get("arrive");
       const depart = get("depart");
       if (!arrive) next.arrive = "Pick an arrival date.";
+      else if (arrive < minDate) next.arrive = "Arrival cannot be in the past.";
       if (!depart) next.depart = "Pick a departure date.";
       else if (arrive && depart <= arrive)
         next.depart = "Departure must be after arrival.";
-    } else if (!get("date")) {
-      next.date = "Pick a date.";
+    } else {
+      const date = get("date");
+      if (!date) next.date = "Pick a date.";
+      else if (date < minDate) next.date = "That date has passed.";
     }
     return next;
   };
@@ -149,7 +192,7 @@ export function Booking() {
     if (Object.keys(found).length > 0) {
       /* Send focus to the first control that failed, rather than
          rendering an error the keyboard user then has to hunt for. */
-      const first = Object.keys(found)[0];
+      const first = FIELD_ORDER[intent].find((k) => found[k]);
       formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
@@ -178,22 +221,22 @@ export function Booking() {
         style={{ viewTransitionName: "booking-bar" }}
         className="fixed right-gutter-sm top-gutter-sm z-[99] flex gap-xs md:right-gutter md:top-gutter"
       >
-        {INTENTS.map(({ id, button }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => open(id)}
-            className="transition-micro h-booking-bar flex touch-manipulation items-center justify-center bg-surface px-sm font-sans text-label uppercase text-accent hover:bg-surface-sunk md:px-md"
-          >
-            {button}
-          </button>
-        ))}
+        {/* One quiet control instead of two cream blocks over every panel;
+            the dialog itself switches between a villa and a table. */}
+        <button
+          type="button"
+          onClick={() => open("room")}
+          className="reserve-button transition-micro h-booking-bar flex touch-manipulation items-center justify-center px-md font-sans text-label uppercase"
+        >
+          <span className="label-roll"><span data-label="Reserve">Reserve</span></span>
+        </button>
       </nav>
 
       <dialog
         ref={dialogRef}
         className="booking-dialog"
         aria-labelledby={f("title")}
+        onPointerDown={onDialogPointerDown}
         onClick={onDialogClick}
       >
         {/* Header and footer are pinned; only the fields scroll. The
@@ -207,7 +250,12 @@ export function Booking() {
             <p className="font-sans text-label uppercase text-ink-soft">
               Talay Dao
             </p>
-            <h2 id={f("title")} className="mt-2xs font-display text-heading">
+            <h2
+              ref={headingRef}
+              id={f("title")}
+              tabIndex={-1}
+              className="mt-2xs font-display text-heading outline-none"
+            >
               {sent ? "Enquiry noted" : current.heading}
             </h2>
           </div>
@@ -245,6 +293,9 @@ export function Booking() {
               <button type="button" onClick={copy} className="submit-action">
                 {copied ? "Copied" : "Copy details"}
               </button>
+              <span role="status" className="sr-only">
+                {copied ? "Details copied" : ""}
+              </span>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
@@ -263,15 +314,15 @@ export function Booking() {
           >
             <div className="min-h-0 flex-1 overflow-y-auto px-lg pb-md">
               {/* Both chrome buttons open this one dialog, so the switch has
-                  to be visible and operable — otherwise anyone who hit the
-                  wrong one has to close it and start again. */}
-              <div role="tablist" aria-label="What to book" className="flex gap-xs">
+                  to be visible and operable, or anyone who hit the wrong one
+                  has to close it and start again. A pair of toggle buttons,
+                  not tabs: there are no separate panels to move between. */}
+              <div role="group" aria-label="What to book" className="flex gap-xs">
                 {INTENTS.map(({ id, tab }) => (
                   <button
                     key={id}
                     type="button"
-                    role="tab"
-                    aria-selected={intent === id}
+                    aria-pressed={intent === id}
                     onClick={() => {
                       setIntent(id);
                       setErrors({});
@@ -287,10 +338,10 @@ export function Booking() {
                 {intent === "room" ? (
                   <>
                     <Field id={f("arrive")} label="Arrival" error={errors.arrive}>
-                      <input data-first name="arrive" type="date" min={today()} className="field" />
+                      <input data-first name="arrive" type="date" min={minDate || undefined} className="field" />
                     </Field>
                     <Field id={f("depart")} label="Departure" error={errors.depart}>
-                      <input name="depart" type="date" min={today()} className="field" />
+                      <input name="depart" type="date" min={minDate || undefined} className="field" />
                     </Field>
                     <Field id={f("guests")} label="Guests">
                       <select name="guests" defaultValue="2" className="field">
@@ -303,7 +354,7 @@ export function Booking() {
                 ) : (
                   <>
                     <Field id={f("date")} label="Date" error={errors.date}>
-                      <input data-first name="date" type="date" min={today()} className="field" />
+                      <input data-first name="date" type="date" min={minDate || undefined} className="field" />
                     </Field>
                     <Field id={f("time")} label="Sitting">
                       <select name="time" defaultValue="19:30" className="field">
